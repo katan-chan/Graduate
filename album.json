@@ -1,0 +1,296 @@
+{
+  "version": 1,
+  "theme": {
+    "primary": "#FF8FB1",
+    "secondary": "#FFD670",
+    "accent": "#A8E6CF"
+  },
+  "cover": {
+    "recipient": "Tên bạn ❤",
+    "title": "Chúc mừng tốt nghiệp",
+    "date": "2026",
+    "heroPhoto": ""
+  },
+  "closing": {
+    "message": "Cảm ơn cậu vì tất cả những kỷ niệm. Chúc cậu ra trường rực rỡ, đi thật xa và luôn hạnh phúc!",
+    "signature": "— Những đứa bạn thương cậu"
+  },
+  "pages": [
+    {
+      "id": "p1",
+      "items": [
+        {
+          "id": "ph-p1-0",
+          "type": "photo",
+          "src": "photos/Messenger_creation_3D063A30-9A5B-4CB0-BCEB-5A97B9A1A03A.jpeg",
+          "alt": "",
+          "caption": "",
+          "x": 64,
+          "y": 40,
+          "w": 224,
+          "ar": 1.25,
+          "rotation": 3,
+          "z": 1,
+          "tape": "washi",
+          "color": "#FFD670"
+        },
+        {
+          "id": "ph-p1-1",
+          "type": "photo",
+          "src": "photos/Messenger_creation_AA6E0153-A381-4501-A012-C54D90AF8C97.jpeg",
+          "alt": "",
+          "caption": "",
+          "x": 752,
+          "y": 40,
+          "w": 224,
+          "ar": 1.25,
+          "rotation": -4,
+          "z": 2,
+          "tape": "washi",
+          "color": "#FF8FB1"
+        },
+        {
+          "id": "ph-p1-2",
+          "type": "photo",
+          "src": "photos/Locket_1731814289129_81.jpg",
+          "alt": "",
+          "caption": "",
+          "x": 396,
+          "y": 78,
+          "w": 248,
+          "ar": 1,
+          "rotation": 2,
+          "z": 3,
+          "tape": "washi",
+          "color": "#A8E6CF"
+        },
+        {
+          "id": "ph-p1-3",
+          "type": "photo",
+          "src": "photos/20231124_122926.jpg",
+          "alt": "",
+          "caption": "",
+          "x": 26,
+          "y": 370,
+          "w": 300,
+          "ar": 0.72,
+          "rotation": -4,
+          "z": 4,
+          "tape": "washi",
+          "color": "#A0D2EB"
+        },
+        {
+          "id": "ph-p1-4",
+          "type": "photo",
+          "src": "photos/20240705_143932.jpg",
+          "alt": "",
+          "caption": "",
+          "x": 714,
+          "y": 370,
+          "w": 300,
+          "ar": 0.72,
+          "rotation": 5,
+          "z": 5,
+          "tape": "washi",
+          "color": "#C9B6E4"
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "items": [
+        {
+          "id": "ph-p2-0",
+          "type": "photo",
+          "src": "photos/Messenger_creation_d2d9ce94-35bb-47d2-91d9-f2bd80ac8cd5.png",
+          "alt": "",
+          "caption": "",
+          "x": 64,
+          "y": 40,
+          "w": 224,
+          "ar": 1.25,
+          "rotation": -3,
+          "z": 1,
+          "tape": "washi",
+          "color": "#FFD670"
+        },
+        {
+          "id": "ph-p2-1",
+          "type": "photo",
+          "src": "photos/Locket_1740460035216_94.jpg",
+          "alt": "",
+          "caption": "",
+          "x": 740,
+          "y": 40,
+          "w": 248,
+          "ar": 1,
+          "rotation": 4,
+          "z": 2,
+          "tape": "washi",
+          "color": "#FF8FB1"
+        },
+        {
+          "id": "ph-p2-2",
+          "type": "photo",
+          "src": "photos/orca-image--79603440.jpeg",
+          "alt": "",
+          "caption": "",
+          "x": 396,
+          "y": 78,
+          "w": 248,
+          "ar": 1,
+          "rotation": 3,
+          "z": 3,
+          "tape": "washi",
+          "color": "#A8E6CF"
+        },
+        {
+          "id": "ph-p2-3",
+          "type": "photo",
+          "src": "photos/20240714_160310.jpg",
+          "alt": "",
+          "caption": "",
+          "x": 714,
+          "y": 344,
+          "w": 300,
+          "ar": 0.72,
+          "rotation": -3,
+          "z": 4,
+          "tape": "washi",
+          "color": "#A0D2EB"
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "items": [
+        {
+          "id": "ph-p3-0",
+          "type": "photo",
+          "src": "photos/Messenger_creation_F47F5076-320B-4AE6-B55A-E54BB0B22023.jpeg",
+          "alt": "",
+          "caption": "",
+          "x": 64,
+          "y": 40,
+          "w": 224,
+          "ar": 1.25,
+          "rotation": -5,
+          "z": 1,
+          "tape": "washi",
+          "color": "#FFD670"
+        },
+        {
+          "id": "ph-p3-1",
+          "type": "photo",
+          "src": "photos/Messenger_creation_FA235703-D711-4E86-AE6A-F8FBE8AA649B.jpeg",
+          "alt": "",
+          "caption": "",
+          "x": 752,
+          "y": 40,
+          "w": 224,
+          "ar": 1.25,
+          "rotation": 1,
+          "z": 2,
+          "tape": "washi",
+          "color": "#FF8FB1"
+        },
+        {
+          "id": "ph-p3-2",
+          "type": "photo",
+          "src": "photos/20241015_180519.jpg",
+          "alt": "",
+          "caption": "",
+          "x": 370,
+          "y": 78,
+          "w": 300,
+          "ar": 0.72,
+          "rotation": 3,
+          "z": 3,
+          "tape": "washi",
+          "color": "#A8E6CF"
+        },
+        {
+          "id": "ph-p3-3",
+          "type": "photo",
+          "src": "photos/20250112_085019.jpg",
+          "alt": "",
+          "caption": "",
+          "x": 370,
+          "y": 357,
+          "w": 300,
+          "ar": 0.72,
+          "rotation": 3,
+          "z": 4,
+          "tape": "washi",
+          "color": "#A0D2EB"
+        }
+      ]
+    },
+    {
+      "id": "p4",
+      "items": [
+        {
+          "id": "ph-p4-0",
+          "type": "photo",
+          "src": "photos/20260507_225808.jpg",
+          "alt": "",
+          "caption": "",
+          "x": 26,
+          "y": 40,
+          "w": 300,
+          "ar": 0.72,
+          "rotation": -3,
+          "z": 1,
+          "tape": "washi",
+          "color": "#FFD670"
+        },
+        {
+          "id": "ph-p4-1",
+          "type": "photo",
+          "src": "photos/FB_IMG_1714808509262.jpg",
+          "alt": "",
+          "caption": "",
+          "x": 714,
+          "y": 40,
+          "w": 300,
+          "ar": 0.72,
+          "rotation": 2,
+          "z": 2,
+          "tape": "washi",
+          "color": "#FF8FB1"
+        },
+        {
+          "id": "ph-p4-2",
+          "type": "photo",
+          "src": "photos/Messenger_creation_1125942289629438.jpeg",
+          "alt": "",
+          "caption": "",
+          "x": 370,
+          "y": 78,
+          "w": 300,
+          "ar": 0.72,
+          "rotation": -2,
+          "z": 3,
+          "tape": "washi",
+          "color": "#A8E6CF"
+        },
+        {
+          "id": "ph-p4-3",
+          "type": "photo",
+          "src": "photos/Messenger_creation_48D86FDC-C1EF-49FF-8378-C91F6CBAB5D8.png",
+          "alt": "",
+          "caption": "",
+          "x": 26,
+          "y": 319,
+          "w": 300,
+          "ar": 0.72,
+          "rotation": -3,
+          "z": 4,
+          "tape": "washi",
+          "color": "#A0D2EB"
+        }
+      ]
+    }
+  ],
+  "autoplayMs": 3000
+}

@@ -20,8 +20,18 @@ Album ảnh dạng lật, cute, tự sắp bố cục — chạy offline, host f
 3. Repo → **Settings → Pages** → Source: `main`, folder `/ (root)` → Save.
 4. Sau ~1 phút truy cập `https://<user>.github.io/<repo>/`.
 
+## Album đã dựng sẵn
+- `album.json` = bố cục đã thiết kế: **bìa + 4 trang (17 ảnh) + trang lời nhắn cuối**.
+- `index.html` = bản đã export từ album.json, sẵn sàng host.
+- Muốn sửa: mở `editor.html` → **📂 Mở project** → chọn `album.json` → chỉnh → **⬇ Export HTML**.
+
+## Trình chiếu (bản host)
+- Tự động lật trang mỗi **3 giây** (không có thanh nút). Đổi tốc độ ở `album.json` khóa `autoplayMs` (ms).
+- Vẫn lật tay được bằng phím `←/→`, vuốt, hoặc bấm mép trái/phải; nền trang trí doodle + gradient hồng-vàng.
+
 ## Lưu ý quan trọng
 - Chế độ **sửa chỉ chạy khi mở bằng `file://`** trên máy; bản host chỉ để xem (không có nút sửa).
+- Ảnh gốc khá nặng (vài MB/ảnh) → trang host tải chậm. Nên nén ảnh (~300KB/ảnh) trước khi push để nhanh hơn.
 - `localStorage` chỉ là bản **lưu tạm**; **bản gốc là `album.json`** — nhớ Lưu project trước khi đóng.
 - Ảnh phải nằm trong `photos/` với **đúng tên** như khi thêm; thiếu ảnh sẽ hiện ô gạch chéo kèm tên file.
 - Note file lưu **UTF-8** để dấu tiếng Việt không lỗi.

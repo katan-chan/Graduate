@@ -8,6 +8,7 @@
 
   // Single source of truth for album look:
   document.getElementById('view-style').textContent = Core.VIEW_CSS;
+  if (Core.initDecor) Core.initDecor(); // decorated background in editor preview too
 
   /* ---------- state load / save ---------- */
   function loadInitial() {
@@ -39,7 +40,7 @@
   }
   function allPageEls() { return [].slice.call(document.querySelectorAll('#album .page')); }
   function fitScale() {
-    var k = Math.min((window.innerWidth - 48) / Core.PAGE_W, (window.innerHeight - 130) / Core.PAGE_H, 1);
+    var k = Math.min((window.innerWidth - 48) / Core.PAGE_W, (window.innerHeight - 96) / Core.PAGE_H, 1);
     if (k <= 0) k = 0.2;
     var album = document.getElementById('album');
     album.style.width = (Core.PAGE_W * k) + 'px';

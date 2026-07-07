@@ -79,3 +79,14 @@ test('export: viewer script references the render + nav entry points', () => {
   assert.ok(viewer.includes('function initViewerNav'));
   assert.ok(viewer.includes('DOMContentLoaded'));
 });
+
+test('export: viewer autoplays (setInterval) with configurable delay, no play button', () => {
+  const s = realisticState();
+  s.autoplayMs = 3000;
+  const viewer = extractScripts(Core.buildExportHtml(s))[1];
+  assert.ok(viewer.includes('setInterval'));
+  assert.ok(viewer.includes('autoplayMs'));
+  assert.ok(viewer.includes('startAuto'));
+  // no dedicated play/pause control was added
+  assert.ok(!/play\s*Btn|pauseBtn|aria-label='(Chạy|Tạm)/.test(viewer));
+});
