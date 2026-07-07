@@ -1,0 +1,302 @@
+'use strict';
+// EDIT_ONLY_DO_NOT_EXPORT — this whole file is editor-only, never exported.
+(function () {
+  var LS_KEY = 'tribute-album-v1';
+  var isLocal = location.protocol === 'file:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+  var state, selectedId = null, undoStack = [], saveTimer = null;
+  var currentPageIndex = 0; // 0 = cover, 1..N = interior pages, N+1 = closing
+
+  // Single source of truth for album look:
+  document.getElementById('view-style').textContent = Core.VIEW_CSS;
+
+  /* ---------- state load / save ---------- */
+  function loadInitial() {
+    var raw = null;
+    try { raw = localStorage.getItem(LS_KEY); } catch (e) { raw = null; }
+    state = Core.loadState(raw);
+  }
+  function status(msg) { var el = document.getElementById('tb-status'); if (el) el.textContent = msg || ''; }
+  function autosave() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(function () {
+      try { localStorage.setItem(LS_KEY, JSON.stringify(state)); status('Đã lưu tạm ' + new Date().toLocaleTimeString()); }
+      catch (e) { status('⚠ Không lưu được localStorage — nhớ Lưu project .json'); }
+    }, 400);
+  }
+  function pushUndo() { undoStack.push(JSON.stringify(state)); if (undoStack.length > 30) undoStack.shift(); }
+  function undo() {
+    if (!undoStack.length) { status('Không còn undo.'); return; }
+    state = JSON.parse(undoStack.pop());
+    selectedId = null; render(); autosave(); status('Đã hoàn tác.');
+  }
+
+  /* ---------- render ---------- */
+  function render() {
+    Core.renderAlbum(document.getElementById('album'), state);
+    fitScale();
+    if (document.body.classList.contains('mode-edit')) decorateForEdit();
+    updatePageInfo();
+  }
+  function allPageEls() { return [].slice.call(document.querySelectorAll('#album .page')); }
+  function fitScale() {
+    var k = Math.min((window.innerWidth - 48) / Core.PAGE_W, (window.innerHeight - 130) / Core.PAGE_H, 1);
+    if (k <= 0) k = 0.2;
+    var album = document.getElementById('album');
+    album.style.width = (Core.PAGE_W * k) + 'px';
+    album.style.height = (Core.PAGE_H * k) + 'px';
+    allPageEls().forEach(function (pg) { pg.style.transform = 'scale(' + k + ')'; });
+    album._scale = k;
+    showOnlyCurrentPage();
+  }
+  function showOnlyCurrentPage() {
+    var pages = allPageEls();
+    if (currentPageIndex >= pages.length) currentPageIndex = pages.length - 1;
+    if (currentPageIndex < 0) currentPageIndex = 0;
+    pages.forEach(function (p, i) { p.classList.toggle('is-hidden', i !== currentPageIndex); });
+  }
+  function updatePageInfo() {
+    var info = document.getElementById('tb-pageinfo'); if (!info) return;
+    var total = state.pages.length;
+    if (currentPageIndex === 0) info.textContent = 'Bìa';
+    else if (currentPageIndex === total + 1) info.textContent = 'Trang kết';
+    else info.textContent = 'Trang ' + currentPageIndex + '/' + total;
+  }
+
+  /* ---------- item lookup ---------- */
+  function findItem(id) {
+    for (var pi = 0; pi < state.pages.length; pi++) {
+      var arr = state.pages[pi].items;
+      for (var i = 0; i < arr.length; i++) if (arr[i].id === id) return { item: arr[i], page: state.pages[pi] };
+    }
+    return null;
+  }
+  function selectedRec() { return selectedId ? findItem(selectedId) : null; }
+  function currentInteriorPage() {
+    var interiorIdx = currentPageIndex - 1;
+    if (interiorIdx < 0 || interiorIdx >= state.pages.length) return null;
+    return state.pages[interiorIdx];
+  }
+
+  /* ---------- edit decoration + interactions ---------- */
+  function decorateForEdit() {
+    allPageEls().forEach(function (pageEl, i) {
+      if (i !== currentPageIndex) return;
+      [].slice.call(pageEl.querySelectorAll('.item')).forEach(function (el) {
+        var id = el.getAttribute('data-id');
+        bindDrag(el, id);
+        if (id === selectedId) {
+          el.classList.add('selected');
+          if (!el.querySelector('.rotate-handle')) {
+            var h = document.createElement('div'); h.className = 'rotate-handle'; el.appendChild(h);
+            bindRotate(h, el, id);
+          }
+        }
+      });
+    });
+  }
+  function selectItem(id) { selectedId = id; render(); }
+
+  function bindDrag(el, id) {
+    if (el._dragBound) return; el._dragBound = true;
+    el.addEventListener('pointerdown', function (ev) {
+      if (ev.target.classList.contains('rotate-handle')) return;
+      ev.preventDefault();
+      if (selectedId !== id) selectItem(id);
+      var rec = findItem(id); if (!rec) return;
+      var scale = document.getElementById('album')._scale || 1;
+      var startX = ev.clientX, startY = ev.clientY, ox = rec.item.x, oy = rec.item.y;
+      var pre = JSON.stringify(state), moved = false;
+      function move(e) {
+        moved = true;
+        var nx = ox + (e.clientX - startX) / scale;
+        var ny = oy + (e.clientY - startY) / scale;
+        rec.item.x = Math.max(0, Math.min(Core.PAGE_W - 20, nx));
+        rec.item.y = Math.max(0, Math.min(Core.PAGE_H - 20, ny));
+        el.style.left = rec.item.x + 'px'; el.style.top = rec.item.y + 'px';
+      }
+      function up() {
+        document.removeEventListener('pointermove', move);
+        document.removeEventListener('pointerup', up);
+        if (moved) { undoStack.push(pre); if (undoStack.length > 30) undoStack.shift(); autosave(); }
+      }
+      document.addEventListener('pointermove', move);
+      document.addEventListener('pointerup', up);
+    });
+  }
+
+  function bindRotate(handle, el, id) {
+    handle.addEventListener('pointerdown', function (ev) {
+      ev.preventDefault(); ev.stopPropagation();
+      var rec = findItem(id); if (!rec) return;
+      var pre = JSON.stringify(state);
+      var box = el.getBoundingClientRect();
+      var cx = box.left + box.width / 2, cy = box.top + box.height / 2;
+      function move(e) {
+        var ang = Math.atan2(e.clientY - cy, e.clientX - cx) * 180 / Math.PI + 90;
+        rec.item.rotation = Math.round(ang);
+        el.style.transform = 'rotate(' + rec.item.rotation + 'deg)';
+      }
+      function up() {
+        document.removeEventListener('pointermove', move);
+        document.removeEventListener('pointerup', up);
+        undoStack.push(pre); if (undoStack.length > 30) undoStack.shift(); autosave();
+      }
+      document.addEventListener('pointermove', move);
+      document.addEventListener('pointerup', up);
+    });
+  }
+
+  /* ---------- add items ---------- */
+  function uid(prefix) { return prefix + '-' + Math.abs(Core.hashStr(prefix + state.pages.length + Date.now() + Math.round(performance.now()))).toString(36); }
+  function addItemToCurrentPage(item) {
+    var pg = currentInteriorPage();
+    if (!pg) { alert('Hãy mở một trang trong (không phải Bìa/Trang kết) để thêm ảnh/note.'); return; }
+    var place = Core.cascadePlacement(pg.items.length);
+    item.x = place.x; item.y = place.y;
+    item.rotation = item.type === 'note' ? Core.deterministicTilt(item.id, 1.5) : Core.deterministicTilt(item.id, 5);
+    item.z = pg.items.length + 1;
+    pushUndo(); pg.items.push(item); selectedId = item.id; render(); autosave();
+  }
+
+  /* ---------- toolbar wiring ---------- */
+  var toolbarBound = false;
+  function bindToolbar() {
+    if (toolbarBound) return; toolbarBound = true;
+
+    document.getElementById('btn-prev-page').addEventListener('click', function () { currentPageIndex--; render(); });
+    document.getElementById('btn-next-page').addEventListener('click', function () { currentPageIndex++; render(); });
+
+    document.getElementById('btn-add-photo').addEventListener('click', function () { document.getElementById('file-photo').click(); });
+    document.getElementById('file-photo').addEventListener('change', function (e) {
+      var f = e.target.files[0]; if (!f) return;
+      var name = f.name;
+      addItemToCurrentPage({ id: uid('ph'), type: 'photo', src: 'photos/' + name, alt: '', caption: '', w: 260, color: '#FFD670', tape: 'washi' });
+      status('Đã thêm ảnh. Nhớ chép "' + name + '" vào folder photos/ cạnh editor.html.');
+      e.target.value = '';
+    });
+
+    document.getElementById('btn-add-note').addEventListener('click', function () { document.getElementById('file-notes').click(); });
+    document.getElementById('file-notes').addEventListener('change', function (e) {
+      var files = [].slice.call(e.target.files); if (!files.length) return;
+      files.forEach(function (f) {
+        var r = new FileReader();
+        r.onload = function () { addItemToCurrentPage({ id: uid('nt'), type: 'note', text: String(r.result), w: 240, color: '#FFB5A7' }); };
+        r.readAsText(f, 'UTF-8');
+      });
+      e.target.value = '';
+    });
+
+    document.getElementById('btn-add-page').addEventListener('click', function () {
+      pushUndo();
+      state.pages.push({ id: uid('pg'), items: [] });
+      currentPageIndex = state.pages.length; // land on new interior page (cover=0)
+      render(); autosave();
+    });
+    document.getElementById('btn-del-page').addEventListener('click', function () {
+      var pg = currentInteriorPage(); if (!pg) { alert('Chọn một trang trong để xóa.'); return; }
+      if (state.pages.length <= 1) { alert('Cần ít nhất 1 trang.'); return; }
+      if (!confirm('Xóa trang này và toàn bộ item trên đó?')) return;
+      pushUndo();
+      state.pages = state.pages.filter(function (p) { return p.id !== pg.id; });
+      currentPageIndex = Math.max(1, currentPageIndex - 1);
+      render(); autosave();
+    });
+
+    document.getElementById('btn-front').addEventListener('click', function () {
+      var r = selectedRec(); if (!r) { status('Chọn 1 item trước.'); return; } pushUndo();
+      var maxZ = r.page.items.reduce(function (m, it) { return Math.max(m, it.z || 0); }, 0);
+      r.item.z = maxZ + 1; render(); autosave();
+    });
+    document.getElementById('btn-back').addEventListener('click', function () {
+      var r = selectedRec(); if (!r) { status('Chọn 1 item trước.'); return; } pushUndo();
+      var minZ = r.page.items.reduce(function (m, it) { return Math.min(m, it.z || 0); }, 999);
+      r.item.z = minZ - 1; render(); autosave();
+    });
+    document.getElementById('btn-caption').addEventListener('click', function () {
+      var r = selectedRec(); if (!r || r.item.type !== 'photo') { status('Chọn 1 ảnh trước.'); return; }
+      var c = prompt('Caption dưới ảnh:', r.item.caption || '');
+      if (c === null) return; pushUndo(); r.item.caption = c; r.item.alt = r.item.alt || c; render(); autosave();
+    });
+    document.getElementById('btn-del-item').addEventListener('click', function () {
+      var r = selectedRec(); if (!r) { status('Chọn 1 item trước.'); return; } pushUndo();
+      r.page.items = r.page.items.filter(function (it) { return it.id !== selectedId; });
+      selectedId = null; render(); autosave();
+    });
+    document.getElementById('accent-color').addEventListener('input', function (e) {
+      var r = selectedRec();
+      if (r) { pushUndo(); r.item.color = e.target.value; render(); autosave(); }
+      else { state.theme.accent = e.target.value; status('Đặt màu accent chung. Chọn 1 item để đổi màu riêng.'); }
+    });
+
+    document.getElementById('btn-cover').addEventListener('click', function () {
+      pushUndo();
+      var rec = prompt('Tên người nhận:', state.cover.recipient); if (rec !== null) state.cover.recipient = rec;
+      var ti = prompt('Tiêu đề:', state.cover.title); if (ti !== null) state.cover.title = ti;
+      var dt = prompt('Ngày (vd 2026):', state.cover.date); if (dt !== null) state.cover.date = dt;
+      currentPageIndex = 0; render(); autosave();
+    });
+    document.getElementById('btn-closing').addEventListener('click', function () {
+      pushUndo();
+      var m = prompt('Lời nhắn kết:', state.closing.message); if (m !== null) state.closing.message = m;
+      var s = prompt('Ký tên:', state.closing.signature); if (s !== null) state.closing.signature = s;
+      currentPageIndex = state.pages.length + 1; render(); autosave();
+    });
+
+    document.getElementById('btn-preview').addEventListener('click', function () {
+      if (document.body.classList.contains('mode-edit')) enterPreview(); else enterEdit();
+    });
+
+    if (typeof wireProjectIO === 'function') wireProjectIO({
+      getState: function () { return state; },
+      setState: function (s) { state = s; selectedId = null; currentPageIndex = 0; render(); autosave(); },
+      status: status
+    });
+    if (typeof wireExport === 'function') wireExport({ getState: function () { return state; }, status: status });
+  }
+
+  /* ---------- modes ---------- */
+  function enterEdit() {
+    document.body.className = 'mode-edit';
+    document.getElementById('toolbar').hidden = false;
+    document.getElementById('btn-preview').textContent = '👁 Preview';
+    bindToolbar(); render();
+  }
+  function enterPreview() {
+    document.body.className = 'mode-view'; selectedId = null;
+    document.getElementById('btn-preview').textContent = '✏ Sửa tiếp';
+    render();
+  }
+  function showHostedHint() {
+    var h = document.getElementById('edit-hint'); h.hidden = false;
+    h.textContent = 'Đang xem online — chế độ sửa chỉ bật khi mở editor.html bằng máy (file://).';
+  }
+
+  /* ---------- keyboard ---------- */
+  document.addEventListener('keydown', function (e) {
+    if (!document.body.classList.contains('mode-edit')) return;
+    var tag = (e.target && e.target.tagName) || '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); }
+    else if (e.key === 'Delete' && selectedId) { document.getElementById('btn-del-item').click(); }
+    else if (e.key === 'ArrowRight') { currentPageIndex++; render(); }
+    else if (e.key === 'ArrowLeft') { currentPageIndex--; render(); }
+  });
+  window.addEventListener('resize', fitScale);
+
+  /* ---------- boot ---------- */
+  loadInitial();
+  document.body.className = 'mode-view';
+  render();
+  if (isLocal) { enterEdit(); }
+  else { showHostedHint(); }
+
+  // test/debug bridge
+  window.__EDITOR__ = {
+    get state() { return state; },
+    render: render, status: status,
+    addPhotoByName: function (name) { addItemToCurrentPage({ id: uid('ph'), type: 'photo', src: 'photos/' + name, alt: '', caption: '', w: 260, color: '#FFD670', tape: 'washi' }); },
+    addNoteText: function (t) { addItemToCurrentPage({ id: uid('nt'), type: 'note', text: t, w: 240, color: '#FFB5A7' }); },
+    goPage: function (i) { currentPageIndex = i; render(); },
+    select: selectItem
+  };
+})();

@@ -1,0 +1,24 @@
+/* Editor chrome. EDIT_ONLY_DO_NOT_EXPORT — never shipped to export. */
+#toolbar{position:fixed;top:0;left:0;right:0;z-index:9999;display:flex;flex-wrap:wrap;gap:8px;
+  align-items:center;padding:8px 12px;background:rgba(255,255,255,.94);
+  box-shadow:0 2px 12px rgba(74,59,53,.18);font-family:'Quicksand',system-ui,sans-serif;color:#4A3B35;}
+#toolbar button,#toolbar label{font:inherit;font-size:14px;border:1px solid rgba(74,59,53,.2);background:#fff;
+  color:#4A3B35;border-radius:10px;padding:6px 10px;cursor:pointer;}
+#toolbar button:hover{background:#FFF3D6;}
+#toolbar button:focus-visible,#toolbar input:focus-visible{outline:2px solid #4A3B35;outline-offset:2px;}
+.tb-brand{font-weight:600;font-family:'Dancing Script',cursive;font-size:22px;}
+.tb-sep{width:1px;height:22px;background:rgba(74,59,53,.2);}
+.tb-swatch{display:inline-flex;align-items:center;gap:6px;}
+.tb-swatch input[type=color]{width:28px;height:24px;padding:0;border-radius:6px;}
+.tb-status{font-size:13px;opacity:.75;min-width:60px;}
+#tb-status{margin-left:auto;}
+body.mode-edit .stage{padding-top:76px;align-items:flex-start;}
+/* selection + drag handles, only in edit mode */
+body.mode-edit .item{cursor:grab;}
+body.mode-edit .item.selected{outline:2px dashed var(--primary);outline-offset:4px;}
+.rotate-handle{position:absolute;top:-28px;left:50%;transform:translateX(-50%);width:20px;height:20px;
+  border-radius:50%;background:#fff;border:2px solid var(--primary);cursor:grab;display:none;z-index:99;}
+body.mode-edit .item.selected .rotate-handle{display:block;}
+#edit-hint{position:fixed;bottom:16px;left:16px;z-index:9999;background:rgba(74,59,53,.9);color:#fff;
+  padding:8px 12px;border-radius:10px;font-family:'Quicksand',sans-serif;font-size:13px;max-width:340px;line-height:1.4;}
+@media (prefers-reduced-motion: reduce){*{scroll-behavior:auto;}}

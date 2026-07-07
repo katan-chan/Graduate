@@ -1,0 +1,39 @@
+# 🎓 Album tri ân tốt nghiệp
+
+Album ảnh dạng lật, cute, tự sắp bố cục — chạy offline, host free trên GitHub Pages.
+
+## Làm album (trên máy bạn)
+1. Bỏ ảnh vào folder `photos/` (tên file nên **không dấu, không khoảng trắng** cho chắc).
+2. (Tùy chọn) Soạn note trong các file `.txt` (lưu **UTF-8**), để trong `notes/`.
+3. Mở `editor.html` bằng cách **double-click** (chạy `file://`). Thanh công cụ hiện ra.
+4. **+ Trang** → **+ Ảnh** (chọn ảnh đã bỏ trong `photos/`) → kéo để di chuyển, chọn ảnh rồi
+   dùng nút tròn phía trên để xoay. **+ Note (.txt)** để nạp file note.
+   **Caption** thêm chú thích dưới ảnh. **Màu** đổi màu note/băng dính của item đang chọn.
+   **Sửa bìa** / **Trang kết** cho tên người nhận + lời nhắn.
+5. **◀ ▶** hoặc phím `←/→` để chuyển trang. `Ctrl+Z` hoàn tác. `Delete` xóa item đang chọn.
+6. **💾 Lưu project** → tải `album.json` (bản gốc, mở lại bằng **📂 Mở project**).
+7. **👁 Preview** để xem thử sạch (giống bản host).
+
+## Xuất & host lên GitHub Pages
+1. Bấm **⬇ Export HTML** → tải `index.html`.
+2. Đặt `index.html` (vừa tải) + folder `photos/` vào repo GitHub.
+3. Repo → **Settings → Pages** → Source: `main`, folder `/ (root)` → Save.
+4. Sau ~1 phút truy cập `https://<user>.github.io/<repo>/`.
+
+## Lưu ý quan trọng
+- Chế độ **sửa chỉ chạy khi mở bằng `file://`** trên máy; bản host chỉ để xem (không có nút sửa).
+- `localStorage` chỉ là bản **lưu tạm**; **bản gốc là `album.json`** — nhớ Lưu project trước khi đóng.
+- Ảnh phải nằm trong `photos/` với **đúng tên** như khi thêm; thiếu ảnh sẽ hiện ô gạch chéo kèm tên file.
+- Note file lưu **UTF-8** để dấu tiếng Việt không lỗi.
+- Text trong note hiển thị đúng nguyên văn (kể cả ký tự `<`, `&`), an toàn không dính lỗi HTML/XSS.
+
+## Bảng màu
+Tông chính **hồng đào `#FF8FB1` + vàng bơ `#FFD670`**, nền giấy kem `#FFF9F0`, chữ mực ấm `#4A3B35`.
+3 bộ accent hòa hợp để phối: **Mint+Peach** (`#A8E6CF`/`#FFB5A7`), **Lavender** (`#C9B6E4`),
+**Sky+Coral** (`#A0D2EB`/`#FF9A8B`). Đổi màu từng item bằng nút **Màu** trong edit mode.
+
+## Dev
+- `npm test` (hoặc `node --test`) chạy unit test cho `core.js` (không cần cài gì).
+- Cấu trúc: `editor.html` (mở để sửa) · `core.js` (logic + renderer + export, dùng chung) ·
+  `editor-app.js` + `editor-io.js` (chỉ edit mode) · `styles.css` (chrome editor) ·
+  `index.html` (sinh ra bởi Export, để host).
