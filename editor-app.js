@@ -3,7 +3,7 @@
 (function () {
   var LS_KEY = 'tribute-album-v1';
   var isLocal = location.protocol === 'file:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
-  var state, selectedId = null, undoStack = [], saveTimer = null;
+  var state, selectedId = null, undoStack = [], saveTimer = null, clipboard = null;
   var currentPageIndex = 0; // 0 = cover, 1..N = interior pages, N+1 = closing
 
   // Single source of truth for album look:
@@ -159,6 +159,31 @@
     pushUndo(); pg.items.push(item); selectedId = item.id; render(); autosave();
   }
 
+  /* ---------- clipboard: copy / cut / paste (duplicate) ---------- */
+  function copyItem() {
+    var r = selectedRec(); if (!r) { status('Chọn 1 item để copy.'); return; }
+    clipboard = JSON.stringify(r.item); status('Đã copy item.');
+  }
+  function cutItem() {
+    var r = selectedRec(); if (!r) { status('Chọn 1 item để cut.'); return; }
+    clipboard = JSON.stringify(r.item);
+    pushUndo();
+    r.page.items = r.page.items.filter(function (it) { return it.id !== selectedId; });
+    selectedId = null; render(); autosave(); status('Đã cut item.');
+  }
+  function pasteItem() {
+    if (!clipboard) { status('Chưa copy item nào.'); return; }
+    var pg = currentInteriorPage();
+    if (!pg) { alert('Mở một trang trong (không phải Bìa/Trang kết) để dán.'); return; }
+    pushUndo();
+    var it = JSON.parse(clipboard);
+    it.id = uid(it.type === 'note' ? 'nt' : 'ph');
+    it.x = Math.max(0, Math.min(Core.PAGE_W - 40, (it.x || 60) + 26));
+    it.y = Math.max(0, Math.min(Core.PAGE_H - 40, (it.y || 60) + 26));
+    it.z = pg.items.reduce(function (m, x) { return Math.max(m, x.z || 0); }, 0) + 1;
+    pg.items.push(it); selectedId = it.id; render(); autosave(); status('Đã dán (duplicate).');
+  }
+
   /* ---------- toolbar wiring ---------- */
   var toolbarBound = false;
   function bindToolbar() {
@@ -223,6 +248,9 @@
       r.page.items = r.page.items.filter(function (it) { return it.id !== selectedId; });
       selectedId = null; render(); autosave();
     });
+    document.getElementById('btn-copy').addEventListener('click', copyItem);
+    document.getElementById('btn-cut').addEventListener('click', cutItem);
+    document.getElementById('btn-paste').addEventListener('click', pasteItem);
     document.getElementById('accent-color').addEventListener('input', function (e) {
       var r = selectedRec();
       if (r) { pushUndo(); r.item.color = e.target.value; render(); autosave(); }
@@ -277,7 +305,11 @@
     if (!document.body.classList.contains('mode-edit')) return;
     var tag = (e.target && e.target.tagName) || '';
     if (tag === 'INPUT' || tag === 'TEXTAREA') return;
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); }
+    var ctrl = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
+    if (ctrl && k === 'z') { e.preventDefault(); undo(); }
+    else if (ctrl && k === 'c') { if (selectedId) { e.preventDefault(); copyItem(); } }
+    else if (ctrl && k === 'x') { if (selectedId) { e.preventDefault(); cutItem(); } }
+    else if (ctrl && k === 'v') { if (clipboard) { e.preventDefault(); pasteItem(); } }
     else if (e.key === 'Delete' && selectedId) { document.getElementById('btn-del-item').click(); }
     else if (e.key === 'ArrowRight') { currentPageIndex++; render(); }
     else if (e.key === 'ArrowLeft') { currentPageIndex--; render(); }
@@ -298,6 +330,7 @@
     addPhotoByName: function (name) { addItemToCurrentPage({ id: uid('ph'), type: 'photo', src: 'photos/' + name, alt: '', caption: '', w: 260, color: '#FFD670', tape: 'washi' }); },
     addNoteText: function (t) { addItemToCurrentPage({ id: uid('nt'), type: 'note', text: t, w: 240, color: '#FFB5A7' }); },
     goPage: function (i) { currentPageIndex = i; render(); },
-    select: selectItem
+    select: selectItem,
+    copy: copyItem, cut: cutItem, paste: pasteItem
   };
 })();

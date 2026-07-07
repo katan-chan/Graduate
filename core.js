@@ -103,7 +103,6 @@
       img.setAttribute('src', encodeSrc(item.src));
       img.setAttribute('onerror',
         "this.classList.add('img-missing');this.replaceWith(Object.assign(document.createElement('div'),{className:'img-missing',textContent:this.getAttribute('src')}));");
-      if (item.ar) img.style.height = ((item.w - 24) * item.ar) + 'px'; // fixed-aspect frame (object-fit:cover)
       frame.appendChild(img);
       if (item.caption) {
         const cap = document.createElement('div');
@@ -233,7 +232,7 @@
     ".page.is-hidden{display:none;}",
     ".item{position:absolute;}",
     ".polaroid{background:#fff;padding:12px 12px 44px;border-radius:6px;box-shadow:0 8px 18px rgba(74,59,53,.22);position:relative;}",
-    ".polaroid img{display:block;width:100%;height:auto;object-fit:cover;object-position:center;border-radius:2px;background:#f0e8db;}",
+    ".polaroid img{display:block;width:100%;height:auto;border-radius:2px;background:#f0e8db;}",
     ".polaroid .caption{position:absolute;left:0;right:0;bottom:10px;text-align:center;font-size:18px;color:var(--ink);}",
     ".polaroid::before{content:'';position:absolute;top:-14px;left:50%;transform:translateX(-50%) rotate(-4deg);",
     "width:78px;height:26px;background:var(--tape-color);opacity:.75;border-radius:2px;box-shadow:0 2px 4px rgba(0,0,0,.08);}",
