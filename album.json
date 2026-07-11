@@ -9,7 +9,45 @@
     "recipient": "Tên bạn ❤",
     "title": "Chúc mừng tốt nghiệp",
     "date": "2026",
-    "heroPhoto": ""
+    "heroPhoto": "",
+    "items": [
+      {
+        "id": "cv-title",
+        "type": "note",
+        "variant": "v-title",
+        "text": "Chúc mừng tốt nghiệp",
+        "x": 220,
+        "y": 250,
+        "w": 600,
+        "rotation": 0,
+        "z": 2,
+        "color": "#4A3B35"
+      },
+      {
+        "id": "cv-recipient",
+        "type": "note",
+        "variant": "v-recipient",
+        "text": "Tên bạn ❤",
+        "x": 270,
+        "y": 332,
+        "w": 500,
+        "rotation": 0,
+        "z": 3,
+        "color": "#FF8FB1"
+      },
+      {
+        "id": "cv-date",
+        "type": "note",
+        "variant": "v-date",
+        "text": "2026",
+        "x": 460,
+        "y": 468,
+        "w": 120,
+        "rotation": 0,
+        "z": 1,
+        "color": "#4A3B35"
+      }
+    ]
   },
   "closing": {
     "message": "Cảm ơn cậu vì tất cả những kỷ niệm. Chúc cậu ra trường rực rỡ, đi thật xa và luôn hạnh phúc!",

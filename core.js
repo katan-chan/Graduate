@@ -50,11 +50,20 @@
 
   const STATE_VERSION = 1;
 
+  // cover title/recipient/date as draggable note items (variant-styled, transparent)
+  function coverItems(title, recipient, date) {
+    return [
+      { id: 'cv-title', type: 'note', variant: 'v-title', text: title || '', x: 220, y: 250, w: 600, rotation: 0, z: 2, color: '#4A3B35' },
+      { id: 'cv-recipient', type: 'note', variant: 'v-recipient', text: recipient || '', x: 270, y: 332, w: 500, rotation: 0, z: 3, color: '#FF8FB1' },
+      { id: 'cv-date', type: 'note', variant: 'v-date', text: date || '', x: 460, y: 468, w: 120, rotation: 0, z: 1, color: '#4A3B35' }
+    ];
+  }
+
   function createDefaultState() {
     return {
       version: STATE_VERSION,
       theme: { primary: '#FF8FB1', secondary: '#FFD670', accent: '#A8E6CF' },
-      cover: { recipient: 'Tên bạn', title: 'Chúc mừng tốt nghiệp', date: '', heroPhoto: '' },
+      cover: { recipient: 'Tên bạn', title: 'Chúc mừng tốt nghiệp', date: '', heroPhoto: '', items: coverItems('Chúc mừng tốt nghiệp', 'Tên bạn', '') },
       closing: { message: 'Chúc cậu luôn hạnh phúc và thành công!', signature: '' },
       pages: [{ id: 'p1', items: [] }]
     };
@@ -66,6 +75,9 @@
     if (!data.theme) data.theme = createDefaultState().theme;
     if (!data.cover) data.cover = createDefaultState().cover;
     if (!data.closing) data.closing = createDefaultState().closing;
+    if (data.cover && !Array.isArray(data.cover.items)) {
+      data.cover.items = coverItems(data.cover.title, data.cover.recipient, data.cover.date);
+    }
     return data;
   }
 
@@ -113,8 +125,13 @@
       el.appendChild(frame);
     } else {
       const note = document.createElement('div');
-      note.className = 'note-paper';
-      if (item.color) note.style.setProperty('--note-color', item.color);
+      if (item.variant) {
+        note.className = 'cover-text ' + item.variant;
+        if (item.color) note.style.color = item.color;
+      } else {
+        note.className = 'note-paper';
+        if (item.color) note.style.setProperty('--note-color', item.color);
+      }
       note.textContent = item.text || '';
       el.appendChild(note);
     }
@@ -134,14 +151,13 @@
 
   function renderAlbum(container, state) {
     container.textContent = '';
-    // cover
+    // cover — draggable title/recipient/date note items
     const cover = document.createElement('div');
     cover.className = 'page page-cover';
     cover.style.width = PAGE_W + 'px'; cover.style.height = PAGE_H + 'px';
-    const ttl = document.createElement('div'); ttl.className = 'cover-title'; ttl.textContent = state.cover.title || '';
-    const rec = document.createElement('div'); rec.className = 'cover-recipient'; rec.textContent = state.cover.recipient || '';
-    const dt = document.createElement('div'); dt.className = 'cover-date'; dt.textContent = state.cover.date || '';
-    cover.appendChild(ttl); cover.appendChild(rec); cover.appendChild(dt);
+    ((state.cover && state.cover.items) || []).slice()
+      .sort(function (a, b) { return (a.z || 0) - (b.z || 0); })
+      .forEach(function (it) { cover.appendChild(renderItemEl(it)); });
     container.appendChild(cover);
     // interior pages
     (state.pages || []).forEach(function (pg) { container.appendChild(renderPage(pg)); });
@@ -241,11 +257,12 @@
     ".note-paper{background:var(--note-color);color:var(--ink);padding:16px 18px;border-radius:4px;",
     "box-shadow:0 6px 14px rgba(74,59,53,.18);border:1px solid rgba(74,59,53,.12);line-height:1.5;",
     "font-size:20px;max-height:520px;overflow:hidden;white-space:pre-wrap;word-wrap:break-word;}",
-    ".page-cover,.page-closing{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;padding:60px;}",
-    ".cover-title,.closing-msg{font-family:'Dancing Script',cursive;color:var(--ink);}",
-    ".cover-title{font-size:56px;}.cover-recipient{font-size:80px;font-family:'Dancing Script',cursive;color:var(--primary);text-shadow:0 2px 0 rgba(255,255,255,.6);}",
-    ".cover-date{font-size:22px;opacity:.75;}",
-    ".closing-msg{font-size:44px;}.closing-sig{font-size:26px;font-family:'Dancing Script',cursive;opacity:.8;}",
+    ".page-closing{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;padding:60px;}",
+    ".cover-text{background:transparent;box-shadow:none;border:none;padding:4px 10px;text-align:center;line-height:1.15;white-space:pre-wrap;word-wrap:break-word;color:var(--ink);}",
+    ".cover-text.v-title{font-family:'Dancing Script',cursive;font-size:56px;}",
+    ".cover-text.v-recipient{font-family:'Dancing Script',cursive;font-size:80px;text-shadow:0 2px 0 rgba(255,255,255,.6);}",
+    ".cover-text.v-date{font-size:22px;opacity:.85;}",
+    ".closing-msg{font-family:'Dancing Script',cursive;color:var(--ink);font-size:44px;}.closing-sig{font-size:26px;font-family:'Dancing Script',cursive;opacity:.8;}",
     ".page{transition:opacity .55s ease,transform .55s ease;}",
     ".page.turn-enter{opacity:0;transform:translateX(46px) rotate(1.2deg) scale(.98);}",
     "@media (prefers-reduced-motion: reduce){.page{transition:none;}.page.turn-enter{opacity:1;transform:none;}.doodle{animation:none;}}"

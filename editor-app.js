@@ -63,12 +63,18 @@
     else info.textContent = 'Trang ' + currentPageIndex + '/' + total;
   }
 
-  /* ---------- item lookup ---------- */
+  /* ---------- item lookup (cover items + page items) ---------- */
+  function itemArrays() {
+    var arrs = [];
+    if (state.cover) { if (!Array.isArray(state.cover.items)) state.cover.items = []; arrs.push(state.cover.items); }
+    state.pages.forEach(function (p) { arrs.push(p.items); });
+    return arrs;
+  }
   function findItem(id) {
-    for (var pi = 0; pi < state.pages.length; pi++) {
-      var arr = state.pages[pi].items;
-      for (var i = 0; i < arr.length; i++) if (arr[i].id === id) return { item: arr[i], page: state.pages[pi] };
-    }
+    var arrs = itemArrays();
+    for (var a = 0; a < arrs.length; a++)
+      for (var i = 0; i < arrs[a].length; i++)
+        if (arrs[a][i].id === id) return { item: arrs[a][i], items: arrs[a] };
     return null;
   }
   function selectedRec() { return selectedId ? findItem(selectedId) : null; }
@@ -77,6 +83,13 @@
     if (interiorIdx < 0 || interiorIdx >= state.pages.length) return null;
     return state.pages[interiorIdx];
   }
+  // items array for the currently shown board: cover (idx 0), a page, or null for closing
+  function currentItems() {
+    if (currentPageIndex === 0) { if (!Array.isArray(state.cover.items)) state.cover.items = []; return state.cover.items; }
+    var pg = currentInteriorPage();
+    return pg ? pg.items : null;
+  }
+  function removeItem(rec) { var i = rec.items.indexOf(rec.item); if (i >= 0) rec.items.splice(i, 1); }
 
   /* ---------- edit decoration + interactions ---------- */
   function decorateForEdit() {
@@ -150,13 +163,13 @@
   /* ---------- add items ---------- */
   function uid(prefix) { return prefix + '-' + Math.abs(Core.hashStr(prefix + state.pages.length + Date.now() + Math.round(performance.now()))).toString(36); }
   function addItemToCurrentPage(item) {
-    var pg = currentInteriorPage();
-    if (!pg) { alert('Hãy mở một trang trong (không phải Bìa/Trang kết) để thêm ảnh/note.'); return; }
-    var place = Core.cascadePlacement(pg.items.length);
+    var arr = currentItems();
+    if (!arr) { alert('Trang kết không thêm được. Mở Bìa hoặc một trang trong để thêm ảnh/note.'); return; }
+    var place = Core.cascadePlacement(arr.length);
     item.x = place.x; item.y = place.y;
     item.rotation = item.type === 'note' ? Core.deterministicTilt(item.id, 1.5) : Core.deterministicTilt(item.id, 5);
-    item.z = pg.items.length + 1;
-    pushUndo(); pg.items.push(item); selectedId = item.id; render(); autosave();
+    item.z = arr.length + 1;
+    pushUndo(); arr.push(item); selectedId = item.id; render(); autosave();
   }
 
   /* ---------- clipboard: copy / cut / paste (duplicate) ---------- */
@@ -168,20 +181,20 @@
     var r = selectedRec(); if (!r) { status('Chọn 1 item để cut.'); return; }
     clipboard = JSON.stringify(r.item);
     pushUndo();
-    r.page.items = r.page.items.filter(function (it) { return it.id !== selectedId; });
+    removeItem(r);
     selectedId = null; render(); autosave(); status('Đã cut item.');
   }
   function pasteItem() {
     if (!clipboard) { status('Chưa copy item nào.'); return; }
-    var pg = currentInteriorPage();
-    if (!pg) { alert('Mở một trang trong (không phải Bìa/Trang kết) để dán.'); return; }
+    var arr = currentItems();
+    if (!arr) { alert('Trang kết không thêm item được. Mở Bìa hoặc trang trong để dán.'); return; }
     pushUndo();
     var it = JSON.parse(clipboard);
     it.id = uid(it.type === 'note' ? 'nt' : 'ph');
     it.x = Math.max(0, Math.min(Core.PAGE_W - 40, (it.x || 60) + 26));
     it.y = Math.max(0, Math.min(Core.PAGE_H - 40, (it.y || 60) + 26));
-    it.z = pg.items.reduce(function (m, x) { return Math.max(m, x.z || 0); }, 0) + 1;
-    pg.items.push(it); selectedId = it.id; render(); autosave(); status('Đã dán (duplicate).');
+    it.z = arr.reduce(function (m, x) { return Math.max(m, x.z || 0); }, 0) + 1;
+    arr.push(it); selectedId = it.id; render(); autosave(); status('Đã dán (duplicate).');
   }
 
   /* ---------- toolbar wiring ---------- */
@@ -230,12 +243,12 @@
 
     document.getElementById('btn-front').addEventListener('click', function () {
       var r = selectedRec(); if (!r) { status('Chọn 1 item trước.'); return; } pushUndo();
-      var maxZ = r.page.items.reduce(function (m, it) { return Math.max(m, it.z || 0); }, 0);
+      var maxZ = r.items.reduce(function (m, it) { return Math.max(m, it.z || 0); }, 0);
       r.item.z = maxZ + 1; render(); autosave();
     });
     document.getElementById('btn-back').addEventListener('click', function () {
       var r = selectedRec(); if (!r) { status('Chọn 1 item trước.'); return; } pushUndo();
-      var minZ = r.page.items.reduce(function (m, it) { return Math.min(m, it.z || 0); }, 999);
+      var minZ = r.items.reduce(function (m, it) { return Math.min(m, it.z || 0); }, 999);
       r.item.z = minZ - 1; render(); autosave();
     });
     document.getElementById('btn-caption').addEventListener('click', function () {
@@ -245,7 +258,7 @@
     });
     document.getElementById('btn-del-item').addEventListener('click', function () {
       var r = selectedRec(); if (!r) { status('Chọn 1 item trước.'); return; } pushUndo();
-      r.page.items = r.page.items.filter(function (it) { return it.id !== selectedId; });
+      removeItem(r);
       selectedId = null; render(); autosave();
     });
     document.getElementById('btn-copy').addEventListener('click', copyItem);
@@ -259,9 +272,10 @@
 
     document.getElementById('btn-cover').addEventListener('click', function () {
       pushUndo();
-      var rec = prompt('Tên người nhận:', state.cover.recipient); if (rec !== null) state.cover.recipient = rec;
-      var ti = prompt('Tiêu đề:', state.cover.title); if (ti !== null) state.cover.title = ti;
-      var dt = prompt('Ngày (vd 2026):', state.cover.date); if (dt !== null) state.cover.date = dt;
+      function setVar(v, val) { (state.cover.items || []).forEach(function (it) { if (it.variant === v) it.text = val; }); }
+      var rec = prompt('Tên người nhận:', state.cover.recipient); if (rec !== null) { state.cover.recipient = rec; setVar('v-recipient', rec); }
+      var ti = prompt('Tiêu đề:', state.cover.title); if (ti !== null) { state.cover.title = ti; setVar('v-title', ti); }
+      var dt = prompt('Ngày (vd 2026):', state.cover.date); if (dt !== null) { state.cover.date = dt; setVar('v-date', dt); }
       currentPageIndex = 0; render(); autosave();
     });
     document.getElementById('btn-closing').addEventListener('click', function () {
@@ -314,6 +328,20 @@
     else if (e.key === 'ArrowRight') { currentPageIndex++; render(); }
     else if (e.key === 'ArrowLeft') { currentPageIndex--; render(); }
   });
+
+  // double-click a note / cover text to edit its words
+  document.addEventListener('dblclick', function (e) {
+    if (!document.body.classList.contains('mode-edit')) return;
+    var el = e.target.closest && e.target.closest('.item'); if (!el) return;
+    var r = findItem(el.getAttribute('data-id')); if (!r || r.item.type !== 'note') return;
+    var t = prompt('Sửa chữ:', r.item.text || ''); if (t === null) return;
+    pushUndo(); r.item.text = t;
+    if (r.item.variant === 'v-title') state.cover.title = t;
+    else if (r.item.variant === 'v-recipient') state.cover.recipient = t;
+    else if (r.item.variant === 'v-date') state.cover.date = t;
+    render(); autosave();
+  });
+
   window.addEventListener('resize', fitScale);
 
   /* ---------- boot ---------- */
