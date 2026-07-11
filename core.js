@@ -287,7 +287,7 @@
     ".cover-text.v-title{font-family:'Dancing Script',cursive;font-size:56px;}",
     ".cover-text.v-recipient{font-family:'Dancing Script',cursive;font-size:80px;text-shadow:0 2px 0 rgba(255,255,255,.6);}",
     ".cover-text.v-date{font-size:22px;opacity:.85;}",
-    ".closing-msg{font-family:'Dancing Script',cursive;color:var(--ink);font-size:44px;}.closing-sig{font-size:26px;font-family:'Dancing Script',cursive;opacity:.8;}",
+    ".closing-msg{font-family:'Dancing Script',cursive;color:var(--ink);font-size:44px;white-space:pre-wrap;}.closing-sig{font-size:26px;font-family:'Dancing Script',cursive;opacity:.8;white-space:pre-wrap;}",
     ".page{transition:opacity .55s ease,transform .55s ease;}",
     ".page.turn-enter{opacity:0;transform:translateX(46px) rotate(1.2deg) scale(.98);}",
     "@media (prefers-reduced-motion: reduce){.page{transition:none;}.page.turn-enter{opacity:1;transform:none;}.doodle,.doodle.twinkle{animation:none;}}"

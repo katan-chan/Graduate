@@ -421,6 +421,28 @@
     else if (e.key === 'ArrowLeft') { currentPageIndex--; render(); }
   });
 
+  // Insert plain text (incl. real "\n") at the caret inside a contenteditable, so the
+  // break survives as a newline char (textContent keeps it; CSS white-space:pre-wrap shows it).
+  function insertTextAtCaret(str) {
+    var sel = window.getSelection(); if (!sel || !sel.rangeCount) return;
+    var r = sel.getRangeAt(0); r.deleteContents();
+    var tn = document.createTextNode(str);
+    r.insertNode(tn);
+    r.setStartAfter(tn); r.collapse(true);
+    sel.removeAllRanges(); sel.addRange(r);
+  }
+  // Shared keydown for inline editing: Shift+Enter = newline, Enter = commit, Esc = cancel.
+  function inlineKey(e, el, before) {
+    if (e.key === 'Enter' && e.shiftKey) { e.preventDefault(); insertTextAtCaret('\n'); }
+    else if (e.key === 'Enter') { e.preventDefault(); el.blur(); }
+    else if (e.key === 'Escape') { e.preventDefault(); el.textContent = before; el.blur(); }
+  }
+  function inlinePaste(e) {
+    e.preventDefault();
+    var cd = e.clipboardData || window.clipboardData;
+    insertTextAtCaret(cd ? cd.getData('text') : '');
+  }
+
   // double-click a note / cover text -> edit words INLINE (no dialog box)
   function startInlineEdit(itemEl, rec) {
     var textEl = itemEl.querySelector('.note-paper,.cover-text'); if (!textEl) return;
@@ -431,9 +453,11 @@
     var range = document.createRange(); range.selectNodeContents(textEl);
     var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
     var before = rec.item.text || '';
+    status('Shift+Enter = xuống dòng · Enter = xong · Esc = hủy');
     function finish() {
       textEl.removeEventListener('blur', finish);
       textEl.removeEventListener('keydown', onkey);
+      textEl.removeEventListener('paste', inlinePaste);
       textEl.removeAttribute('contenteditable');
       itemEl.classList.remove('editing');
       editingId = null;
@@ -448,12 +472,10 @@
       }
       render();
     }
-    function onkey(e) {
-      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); textEl.blur(); }
-      else if (e.key === 'Escape') { e.preventDefault(); textEl.textContent = before; textEl.blur(); }
-    }
+    function onkey(e) { inlineKey(e, textEl, before); }
     textEl.addEventListener('blur', finish);
     textEl.addEventListener('keydown', onkey);
+    textEl.addEventListener('paste', inlinePaste);
   }
   // Inline edit for the closing page (message + signature) — same feel as notes.
   function startClosingEdit(el, field) {
@@ -464,9 +486,11 @@
     var range = document.createRange(); range.selectNodeContents(el);
     var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
     var before = state.closing[field] || '';
+    status('Shift+Enter = xuống dòng · Enter = xong · Esc = hủy');
     function finish() {
       el.removeEventListener('blur', finish);
       el.removeEventListener('keydown', onkey);
+      el.removeEventListener('paste', inlinePaste);
       el.removeAttribute('contenteditable');
       el.classList.remove('editing-closing');
       editingId = null;
@@ -474,12 +498,10 @@
       if (t !== before) { pushUndo(); state.closing[field] = t; autosave(); }
       render();
     }
-    function onkey(e) {
-      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); el.blur(); }
-      else if (e.key === 'Escape') { e.preventDefault(); el.textContent = before; el.blur(); }
-    }
+    function onkey(e) { inlineKey(e, el, before); }
     el.addEventListener('blur', finish);
     el.addEventListener('keydown', onkey);
+    el.addEventListener('paste', inlinePaste);
   }
   document.addEventListener('dblclick', function (e) {
     if (!document.body.classList.contains('mode-edit')) return;
