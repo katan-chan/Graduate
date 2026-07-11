@@ -53,9 +53,9 @@
   // cover title/recipient/date as draggable note items (variant-styled, transparent)
   function coverItems(title, recipient, date) {
     return [
-      { id: 'cv-title', type: 'note', variant: 'v-title', text: title || '', x: 220, y: 250, w: 600, rotation: 0, z: 2, color: '#4A3B35' },
-      { id: 'cv-recipient', type: 'note', variant: 'v-recipient', text: recipient || '', x: 270, y: 332, w: 500, rotation: 0, z: 3, color: '#FF8FB1' },
-      { id: 'cv-date', type: 'note', variant: 'v-date', text: date || '', x: 460, y: 468, w: 120, rotation: 0, z: 1, color: '#4A3B35' }
+      { id: 'cv-title', type: 'note', variant: 'v-title', text: title || '', x: 220, y: 250, w: 600, rotation: 0, z: 2, color: '#4A3B35', nowrap: true },
+      { id: 'cv-recipient', type: 'note', variant: 'v-recipient', text: recipient || '', x: 270, y: 332, w: 500, rotation: 0, z: 3, color: '#FF8FB1', nowrap: true },
+      { id: 'cv-date', type: 'note', variant: 'v-date', text: date || '', x: 460, y: 468, w: 120, rotation: 0, z: 1, color: '#4A3B35', nowrap: true }
     ];
   }
 
@@ -77,6 +77,9 @@
     if (!data.closing) data.closing = createDefaultState().closing;
     if (data.cover && !Array.isArray(data.cover.items)) {
       data.cover.items = coverItems(data.cover.title, data.cover.recipient, data.cover.date);
+    }
+    if (data.cover && Array.isArray(data.cover.items)) {
+      data.cover.items.forEach(function (it) { if (it.variant && it.nowrap === undefined) it.nowrap = true; });
     }
     return data;
   }
@@ -133,6 +136,7 @@
         if (item.color) note.style.setProperty('--note-color', item.color);
       }
       if (item.fontSize) note.style.fontSize = item.fontSize + 'px';
+      if (item.nowrap) { note.style.whiteSpace = 'nowrap'; note.style.overflow = 'visible'; }
       note.textContent = item.text || '';
       el.appendChild(note);
     }

@@ -171,24 +171,25 @@
     });
   }
 
-  // resize: drag corner -> change width; text also scales font proportionally
+  // resize handle: single-line text -> change FONT SIZE; wrap-note / photo -> change WIDTH
   function bindResize(handle, el, id) {
     handle.addEventListener('pointerdown', function (ev) {
       ev.preventDefault(); ev.stopPropagation();
       var rec = findItem(id); if (!rec) return;
       var pre = JSON.stringify(state);
       var scale = document.getElementById('album')._scale || 1;
-      var startX = ev.clientX, w0 = rec.item.w || 200;
-      var f0 = rec.item.fontSize || defaultFont(rec.item);
+      var sx = ev.clientX, sy = ev.clientY;
+      var w0 = rec.item.w || 200, f0 = rec.item.fontSize || defaultFont(rec.item);
       var textEl = el.querySelector('.note-paper,.cover-text');
+      var fontMode = rec.item.type === 'note' && rec.item.nowrap;
       function move(e) {
-        var nw = Math.max(60, Math.min(Core.PAGE_W, w0 + (e.clientX - startX) / scale));
-        var ratio = nw / w0;
-        rec.item.w = Math.round(nw);
-        el.style.width = rec.item.w + 'px';
-        if (rec.item.type === 'note') {
-          rec.item.fontSize = Math.max(8, Math.round(f0 * ratio));
+        var dx = (e.clientX - sx) / scale, dy = (e.clientY - sy) / scale;
+        if (fontMode) {
+          rec.item.fontSize = Math.max(8, Math.min(240, Math.round(f0 + (dx + dy) / 2 * 0.4)));
           if (textEl) textEl.style.fontSize = rec.item.fontSize + 'px';
+        } else {
+          rec.item.w = Math.round(Math.max(60, Math.min(Core.PAGE_W, w0 + dx)));
+          el.style.width = rec.item.w + 'px';
         }
       }
       function up() {
@@ -301,6 +302,11 @@
       var r = selectedRec(); if (!r) { status('Chọn 1 item trước.'); return; } pushUndo();
       removeItem(r);
       selectedId = null; render(); autosave();
+    });
+    document.getElementById('btn-wrap').addEventListener('click', function () {
+      var r = selectedRec(); if (!r || r.item.type !== 'note') { status('Chọn 1 note/chữ.'); return; }
+      pushUndo(); r.item.nowrap = !r.item.nowrap; render(); autosave();
+      status(r.item.nowrap ? 'Chữ 1 dòng (kéo ô vuông = đổi cỡ chữ)' : 'Cho xuống dòng (kéo ô vuông = đổi rộng)');
     });
     document.getElementById('btn-copy').addEventListener('click', copyItem);
     document.getElementById('btn-cut').addEventListener('click', cutItem);

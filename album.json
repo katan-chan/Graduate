@@ -21,7 +21,8 @@
         "w": 600,
         "rotation": 0,
         "z": 2,
-        "color": "#4A3B35"
+        "color": "#4A3B35",
+        "nowrap": true
       },
       {
         "id": "cv-recipient",
@@ -33,7 +34,8 @@
         "w": 500,
         "rotation": 0,
         "z": 3,
-        "color": "#FF8FB1"
+        "color": "#FF8FB1",
+        "nowrap": true
       },
       {
         "id": "cv-date",
@@ -45,7 +47,8 @@
         "w": 120,
         "rotation": 0,
         "z": 1,
-        "color": "#4A3B35"
+        "color": "#4A3B35",
+        "nowrap": true
       }
     ]
   },
