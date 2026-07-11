@@ -11,9 +11,28 @@
   }
 
   window.wireProjectIO = function (api) {
+    // 💾 Lưu: ghi thẳng index.html (bản host) + album.json (bản gốc) vào thư mục dự án.
+    // Chưa chọn thư mục / file:// → tải cả hai về Downloads.
     document.getElementById('btn-save-proj').addEventListener('click', function () {
-      download('album.json', JSON.stringify(api.getState(), null, 2), 'application/json;charset=utf-8');
-      api.status('Đã tải album.json — giữ file này làm bản gốc.');
+      var s = api.getState();
+      var json = JSON.stringify(s, null, 2);
+      var interior = s.pages.reduce(function (n, p) { return n + p.items.length; }, 0);
+      if (interior === 0 && !s.cover.recipient && (!s.cover.items || !s.cover.items.length)) {
+        alert('Album trống — thêm ảnh/note trước khi lưu.'); return;
+      }
+      var html = Core.buildExportHtml(s);
+      if (window.ProjectFS && ProjectFS.hasDir()) {
+        Promise.all([ProjectFS.write('index.html', html), ProjectFS.write('album.json', json)]).then(function (rs) {
+          var allFs = rs.every(function (r) { return r.mode === 'fs'; });
+          api.status(allFs
+            ? 'Đã lưu index.html + album.json vào "' + ProjectFS.dirName() + '". Giờ chỉ cần git push.'
+            : 'Đã tải index.html + album.json về Downloads.');
+        });
+      } else {
+        download('index.html', html, 'text/html;charset=utf-8');
+        download('album.json', json, 'application/json;charset=utf-8');
+        api.status('Đã tải index.html + album.json về Downloads. (Bấm 📁 Thư mục dự án để lưu thẳng.)');
+      }
     });
     document.getElementById('btn-load-proj').addEventListener('click', function () {
       document.getElementById('file-proj').click();

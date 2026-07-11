@@ -1,10 +1,11 @@
 'use strict';
 // EDIT_ONLY_DO_NOT_EXPORT
-// Write note/caption text as real .txt files into the chosen notes/ folder.
-// Uses the File System Access API (Chromium, http(s)/localhost). On file:// or
-// unsupported browsers, every write falls back to a normal .txt download.
+// Write project files (index.html, album.json, notes/*.txt) straight into the
+// project folder using the File System Access API (Chromium, http(s)/localhost).
+// Grant the project root once; it is remembered across sessions. On file:// or
+// unsupported browsers, every write falls back to a normal download.
 (function () {
-  var dirHandle = null; // FileSystemDirectoryHandle for notes/, once granted
+  var rootHandle = null; // FileSystemDirectoryHandle for the project folder
 
   /* ---- tiny IndexedDB kv so the folder is remembered across sessions ---- */
   function idb(cb) {
@@ -17,10 +18,12 @@
     return new Promise(function (res) {
       idb(function (err, db) {
         if (err) return res(false);
-        var tx = db.transaction('kv', 'readwrite');
-        tx.objectStore('kv').put(val, key);
-        tx.oncomplete = function () { db.close(); res(true); };
-        tx.onerror = function () { db.close(); res(false); };
+        try {
+          var tx = db.transaction('kv', 'readwrite');
+          tx.objectStore('kv').put(val, key);
+          tx.oncomplete = function () { db.close(); res(true); };
+          tx.onerror = function () { db.close(); res(false); };
+        } catch (e) { db.close(); res(false); }
       });
     });
   }
@@ -36,8 +39,8 @@
     });
   }
 
-  function download(filename, text) {
-    var blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+  function download(filename, text, mime) {
+    var blob = new Blob([text], { type: mime || 'text/plain;charset=utf-8' });
     var url = URL.createObjectURL(blob);
     var a = document.createElement('a');
     a.href = url; a.download = filename; document.body.appendChild(a);
@@ -46,9 +49,14 @@
   }
 
   function supported() { return typeof window.showDirectoryPicker === 'function'; }
+  function baseName(p) { return String(p || '').split('/').pop(); }
+  function mimeFor(name) {
+    if (/\.html?$/i.test(name)) return 'text/html;charset=utf-8';
+    if (/\.json$/i.test(name)) return 'application/json;charset=utf-8';
+    return 'text/plain;charset=utf-8';
+  }
 
   function ensurePermission(handle) {
-    // returns Promise<bool granted>. Requests readwrite if only 'prompt'.
     if (!handle.queryPermission) return Promise.resolve(true);
     var opts = { mode: 'readwrite' };
     return handle.queryPermission(opts).then(function (p) {
@@ -57,44 +65,59 @@
     }).catch(function () { return false; });
   }
 
-  var NotesFS = {
-    supported: supported,
-    hasDir: function () { return !!dirHandle; },
+  // Resolve a FileSystemFileHandle for relpath (e.g. "index.html" or "notes/n.txt"),
+  // creating intermediate directories as needed.
+  function resolveFile(relpath) {
+    var parts = String(relpath).split('/').filter(Boolean);
+    var file = parts.pop();
+    var dir = Promise.resolve(rootHandle);
+    parts.forEach(function (seg) {
+      dir = dir.then(function (d) { return d.getDirectoryHandle(seg, { create: true }); });
+    });
+    return dir.then(function (d) { return d.getFileHandle(file, { create: true }); });
+  }
 
-    // Restore a previously-granted folder handle from IndexedDB (no prompt yet).
+  var ProjectFS = {
+    supported: supported,
+    hasDir: function () { return !!rootHandle; },
+    dirName: function () { return rootHandle ? rootHandle.name : null; },
+
+    // Re-attach a previously-granted folder handle (no prompt yet).
     restore: function () {
       if (!supported()) return Promise.resolve(false);
-      return idbGet('notesDir').then(function (h) {
-        if (h && h.kind === 'directory') { dirHandle = h; return true; }
+      return idbGet('projectDir').then(function (h) {
+        if (h && h.kind === 'directory') { rootHandle = h; return true; }
         return false;
       }).catch(function () { return false; });
     },
 
-    // Ask the user to pick the notes/ folder. Must be called from a click.
+    // Ask the user to pick the project root folder. Must be called from a click.
     pickDir: function () {
       if (!supported()) return Promise.resolve({ ok: false, reason: 'unsupported' });
-      return window.showDirectoryPicker({ mode: 'readwrite', id: 'album-notes' })
-        .then(function (h) { dirHandle = h; return idbSet('notesDir', h).then(function () { return { ok: true, name: h.name }; }); })
+      return window.showDirectoryPicker({ mode: 'readwrite', id: 'album-project' })
+        .then(function (h) { rootHandle = h; return idbSet('projectDir', h).then(function () { return { ok: true, name: h.name }; }); })
         .catch(function (e) { return { ok: false, reason: e && e.name === 'AbortError' ? 'cancel' : 'error' }; });
     },
 
-    // Write text to <notes>/<filename>. Falls back to download if no folder / unsupported.
+    // Write text to <root>/<relpath>. Falls back to download if no folder / unsupported.
     // Resolves { ok, mode: 'fs'|'download', path }.
-    write: function (filename, text) {
-      if (dirHandle) {
-        return ensurePermission(dirHandle).then(function (ok) {
-          if (!ok) { download(filename, text); return { ok: true, mode: 'download', path: filename }; }
-          return dirHandle.getFileHandle(filename, { create: true })
+    write: function (relpath, text) {
+      var fname = baseName(relpath);
+      if (rootHandle) {
+        return ensurePermission(rootHandle).then(function (ok) {
+          if (!ok) { download(fname, text, mimeFor(fname)); return { ok: true, mode: 'download', path: fname }; }
+          return resolveFile(relpath)
             .then(function (fh) { return fh.createWritable(); })
             .then(function (w) { return w.write(text).then(function () { return w.close(); }); })
-            .then(function () { return { ok: true, mode: 'fs', path: dirHandle.name + '/' + filename }; })
-            .catch(function () { download(filename, text); return { ok: true, mode: 'download', path: filename }; });
+            .then(function () { return { ok: true, mode: 'fs', path: rootHandle.name + '/' + relpath }; })
+            .catch(function () { download(fname, text, mimeFor(fname)); return { ok: true, mode: 'download', path: fname }; });
         });
       }
-      download(filename, text);
-      return Promise.resolve({ ok: true, mode: 'download', path: filename });
+      download(fname, text, mimeFor(fname));
+      return Promise.resolve({ ok: true, mode: 'download', path: fname });
     }
   };
 
-  window.NotesFS = NotesFS;
+  window.ProjectFS = ProjectFS;
+  window.NotesFS = ProjectFS; // back-compat alias
 })();

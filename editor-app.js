@@ -219,28 +219,28 @@
 
   function chooseNotesDir() {
     if (!window.NotesFS || !NotesFS.supported()) {
-      status('Không hỗ trợ ghi thẳng (cần Chrome/Edge qua localhost). .txt sẽ tải về Downloads.');
+      status('Không hỗ trợ ghi thẳng (cần Chrome/Edge qua localhost). File sẽ tải về Downloads.');
       return;
     }
     NotesFS.pickDir().then(function (r) {
-      if (r.ok) status('Đã chọn thư mục "' + r.name + '" — +Note/Caption sẽ ghi .txt vào đây.');
+      if (r.ok) status('Đã chọn thư mục dự án "' + r.name + '" — Lưu/Note/Caption sẽ ghi thẳng vào đây.');
       else if (r.reason === 'cancel') status('Đã hủy chọn thư mục.');
-      else status('Không chọn được thư mục — .txt sẽ tải về Downloads.');
+      else status('Không chọn được thư mục — file sẽ tải về Downloads.');
     });
   }
-  // Write text to notes/<filename>; onLinked(link|null) gets the stored path if ghi thẳng thành công.
-  function writeNoteFile(filename, text, onLinked) {
+  // Write text to <root>/<relpath>; onLinked(relpath|null) gets the stored path if ghi thẳng thành công.
+  function writeNoteFile(relpath, text, onLinked) {
     if (!window.NotesFS) { onLinked && onLinked(null); return; }
-    NotesFS.write(filename, text).then(function (res) {
-      if (res.mode === 'fs') { status('Đã ghi ' + res.path); onLinked && onLinked('notes/' + filename); }
-      else { status('Đã tải ' + filename + ' về Downloads — kéo vào notes/. (Mở qua localhost để ghi thẳng.)'); onLinked && onLinked(null); }
+    NotesFS.write(relpath, text).then(function (res) {
+      if (res.mode === 'fs') { status('Đã ghi ' + res.path); onLinked && onLinked(relpath); }
+      else { status('Đã tải ' + baseName(relpath) + ' về Downloads — kéo vào notes/. (Mở qua localhost để ghi thẳng.)'); onLinked && onLinked(null); }
     });
   }
   function createNote() {
     if (!currentItems()) { alert('Trang kết không thêm được. Mở Bìa hoặc một trang trong.'); return; }
     var item = { id: uid('nt'), type: 'note', text: DEFAULT_NOTE, w: 240, color: '#FFB5A7' };
     addItemToCurrentPage(item);
-    writeNoteFile(noteFileName(item.id), DEFAULT_NOTE, function (link) { if (link) { item.file = link; autosave(); } });
+    writeNoteFile('notes/' + noteFileName(item.id), DEFAULT_NOTE, function (link) { if (link) { item.file = link; autosave(); } });
   }
 
   /* ---------- clipboard: copy / cut / paste (duplicate) ---------- */
@@ -348,7 +348,7 @@
       var r = selectedRec(); if (!r || r.item.type !== 'photo') { status('Chọn 1 ảnh trước.'); return; }
       var c = prompt('Caption dưới ảnh:', r.item.caption || '');
       if (c === null) return; pushUndo(); r.item.caption = c; r.item.alt = r.item.alt || c; render(); autosave();
-      if (c.trim()) writeNoteFile(captionFileName(r.item.src), c, function (link) { if (link) { r.item.capFile = link; autosave(); } });
+      if (c.trim()) writeNoteFile('notes/' + captionFileName(r.item.src), c, function (link) { if (link) { r.item.capFile = link; autosave(); } });
     });
     document.getElementById('btn-del-item').addEventListener('click', function () {
       var r = selectedRec(); if (!r) { status('Chọn 1 item trước.'); return; } pushUndo();
@@ -444,7 +444,7 @@
         else if (rec.item.variant === 'v-recipient') state.cover.recipient = t;
         else if (rec.item.variant === 'v-date') state.cover.date = t;
         autosave();
-        if (rec.item.file && window.NotesFS) NotesFS.write(baseName(rec.item.file), t); // keep .txt in sync
+        if (rec.item.file && window.NotesFS) NotesFS.write(rec.item.file, t); // keep .txt in sync
       }
       render();
     }
