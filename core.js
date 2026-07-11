@@ -145,6 +145,51 @@
     return el;
   }
 
+  // Colorful in-page backdrop: pastel wash + blurred blobs + scattered confetti.
+  // Deterministic per seed so positions are stable (live editor === export).
+  function pageDeco(seed) {
+    var ACC = ['#FF8FB1', '#FFD670', '#A8E6CF', '#FFB5A7', '#C9B6E4', '#A0D2EB', '#FF9A8B'];
+    function rgba(hex, a) { var n = parseInt(hex.slice(1), 16); return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')'; }
+    var SHAPES = {
+      dot: '<svg viewBox="0 0 10 10"><circle cx="5" cy="5" r="5" fill="_C_"/></svg>',
+      heart: '<svg viewBox="0 0 32 30"><path d="M16 28C6 21 2 15 2 9 2 5 5 2 9 2 12 2 15 4 16 7 17 4 20 2 23 2 27 2 30 5 30 9 30 15 26 21 16 28Z" fill="_C_"/></svg>',
+      star: '<svg viewBox="0 0 24 24"><path d="M12 0C13 8 16 11 24 12 16 13 13 16 12 24 11 16 8 13 0 12 8 11 11 8 12 0Z" fill="_C_"/></svg>',
+      ring: '<svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.4" fill="none" stroke="_C_" stroke-width="2"/></svg>'
+    };
+    var order = ['dot', 'heart', 'star', 'ring', 'dot', 'star', 'dot'];
+    var st = Math.abs(hashStr(String(seed))) % 2147483647 || 7;
+    function nx() { st = (st * 1103515245 + 12345) & 0x7fffffff; return st / 0x7fffffff; }
+    var deco = document.createElement('div');
+    deco.className = 'page-deco';
+    var c1 = ACC[Math.floor(nx() * ACC.length)], c2 = ACC[Math.floor(nx() * ACC.length)], c3 = ACC[Math.floor(nx() * ACC.length)];
+    deco.style.background =
+      'radial-gradient(60% 55% at 14% 12%,' + rgba(c1, 0.30) + ',transparent 60%),' +
+      'radial-gradient(58% 55% at 86% 86%,' + rgba(c2, 0.28) + ',transparent 60%),' +
+      'radial-gradient(48% 48% at 80% 12%,' + rgba(c3, 0.20) + ',transparent 55%)';
+    [[c1, 3, 5, 34], [c2, 73, 64, 40], [c3, 58, 3, 26]].forEach(function (b) {
+      var el = document.createElement('span'); el.className = 'blob';
+      el.style.background = b[0];
+      el.style.left = b[1] + '%'; el.style.top = b[2] + '%';
+      el.style.width = b[3] + '%'; el.style.height = b[3] + '%';
+      deco.appendChild(el);
+    });
+    for (var i = 0; i < 18; i++) {
+      var sh = order[Math.floor(nx() * order.length)];
+      var col = ACC[Math.floor(nx() * ACC.length)];
+      var sz = 10 + Math.floor(nx() * 20);
+      var el2 = document.createElement('span');
+      el2.className = 'confetti';
+      el2.style.left = (3 + nx() * 93).toFixed(1) + '%';
+      el2.style.top = (3 + nx() * 92).toFixed(1) + '%';
+      el2.style.width = sz + 'px'; el2.style.height = sz + 'px';
+      el2.style.transform = 'rotate(' + Math.floor(nx() * 90 - 45) + 'deg)';
+      el2.style.opacity = (0.45 + nx() * 0.4).toFixed(2);
+      el2.innerHTML = SHAPES[sh].split('_C_').join(col);
+      deco.appendChild(el2);
+    }
+    return deco;
+  }
+
   function renderPage(page, cw, ch) {
     cw = cw || PAGE_W; ch = ch || PAGE_H;
     const p = document.createElement('div');
@@ -152,6 +197,7 @@
     p.setAttribute('data-page-id', page.id);
     p.style.width = cw + 'px';
     p.style.height = ch + 'px';
+    p.appendChild(pageDeco(page.id));
     (page.items || []).slice().sort(function (a, b) { return (a.z || 0) - (b.z || 0); })
       .forEach(function (it) { p.appendChild(renderItemEl(it)); });
     return p;
@@ -165,6 +211,7 @@
     const cover = document.createElement('div');
     cover.className = 'page page-cover';
     cover.style.width = cw + 'px'; cover.style.height = ch + 'px';
+    cover.appendChild(pageDeco('cover'));
     ((state.cover && state.cover.items) || []).slice()
       .sort(function (a, b) { return (a.z || 0) - (b.z || 0); })
       .forEach(function (it) { cover.appendChild(renderItemEl(it)); });
@@ -175,6 +222,7 @@
     const cl = document.createElement('div');
     cl.className = 'page page-closing';
     cl.style.width = cw + 'px'; cl.style.height = ch + 'px';
+    cl.appendChild(pageDeco('closing'));
     const msg = document.createElement('div'); msg.className = 'closing-msg'; msg.textContent = state.closing.message || '';
     const sig = document.createElement('div'); sig.className = 'closing-sig'; sig.textContent = state.closing.signature || '';
     cl.appendChild(msg); cl.appendChild(sig);
@@ -271,6 +319,11 @@
     "box-shadow:0 18px 40px rgba(74,59,53,.22);overflow:hidden;transform-origin:top left;",
     "background-image:radial-gradient(rgba(74,59,53,.035) 1px,transparent 1px);background-size:22px 22px;}",
     ".page.is-hidden{display:none;}",
+    ".page-deco{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;border-radius:inherit;}",
+    ".page-deco .blob{position:absolute;border-radius:50%;filter:blur(42px);opacity:.4;}",
+    ".page-deco .confetti{position:absolute;display:block;}",
+    ".page-deco .confetti svg{width:100%;height:100%;display:block;overflow:visible;}",
+    ".page-closing .closing-msg,.page-closing .closing-sig{position:relative;z-index:1;}",
     ".item{position:absolute;}",
     ".polaroid{background:#fff;padding:12px 12px 44px;border-radius:6px;box-shadow:0 8px 18px rgba(74,59,53,.22);position:relative;}",
     ".polaroid img{display:block;width:100%;height:auto;border-radius:2px;background:#f0e8db;}",
@@ -294,7 +347,7 @@
   ].join('');
 
   function buildViewerScript() {
-    const fns = [encodeSrc, hashStr, deterministicTilt, renderItemEl, renderPage, renderAlbum, initDecor];
+    const fns = [encodeSrc, hashStr, deterministicTilt, pageDeco, renderItemEl, renderPage, renderAlbum, initDecor];
     let src = 'var PAGE_W=' + PAGE_W + ',PAGE_H=' + PAGE_H + ';\n';
     src += fns.map(function (f) { return f.toString(); }).join('\n') + '\n';
     src += VIEW_NAV_JS + '\n';
