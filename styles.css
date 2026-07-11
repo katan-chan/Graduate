@@ -23,6 +23,12 @@ body.mode-edit .item.selected .rotate-handle{display:block;}
   background:#fff;border:2px solid var(--primary);cursor:nwse-resize;display:none;z-index:99;}
 body.mode-edit .item.selected .resize-handle{display:block;}
 body.mode-edit .item .note-paper,body.mode-edit .item .cover-text{cursor:text;}
+/* closing page: double-click message / signature to edit inline */
+body.mode-edit .closing-msg,body.mode-edit .closing-sig{cursor:text;}
+body.mode-edit .closing-sig{min-height:1em;}
+body.mode-edit .closing-msg:empty::before{content:'Lời nhắn kết (nhấp đúp để sửa)';opacity:.4;}
+body.mode-edit .closing-sig:empty::before{content:'— Ký tên (nhấp đúp để sửa)';opacity:.4;}
+.editing-closing{outline:2px solid var(--primary);outline-offset:6px;background-clip:padding-box;}
 .item.editing{cursor:text;}
 .item.editing .note-paper,.item.editing .cover-text{outline:2px solid var(--primary);outline-offset:3px;background-clip:padding-box;}
 .item.editing [contenteditable]{min-width:40px;}

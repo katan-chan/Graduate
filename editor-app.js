@@ -455,8 +455,36 @@
     textEl.addEventListener('blur', finish);
     textEl.addEventListener('keydown', onkey);
   }
+  // Inline edit for the closing page (message + signature) — same feel as notes.
+  function startClosingEdit(el, field) {
+    editingId = 'closing-' + field;
+    el.classList.add('editing-closing');
+    el.setAttribute('contenteditable', 'true');
+    el.focus();
+    var range = document.createRange(); range.selectNodeContents(el);
+    var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
+    var before = state.closing[field] || '';
+    function finish() {
+      el.removeEventListener('blur', finish);
+      el.removeEventListener('keydown', onkey);
+      el.removeAttribute('contenteditable');
+      el.classList.remove('editing-closing');
+      editingId = null;
+      var t = el.textContent;
+      if (t !== before) { pushUndo(); state.closing[field] = t; autosave(); }
+      render();
+    }
+    function onkey(e) {
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); el.blur(); }
+      else if (e.key === 'Escape') { e.preventDefault(); el.textContent = before; el.blur(); }
+    }
+    el.addEventListener('blur', finish);
+    el.addEventListener('keydown', onkey);
+  }
   document.addEventListener('dblclick', function (e) {
     if (!document.body.classList.contains('mode-edit')) return;
+    var cl = e.target.closest && e.target.closest('.closing-msg,.closing-sig');
+    if (cl) { startClosingEdit(cl, cl.classList.contains('closing-msg') ? 'message' : 'signature'); return; }
     var el = e.target.closest && e.target.closest('.item'); if (!el) return;
     var r = findItem(el.getAttribute('data-id')); if (!r || r.item.type !== 'note') return;
     startInlineEdit(el, r);
