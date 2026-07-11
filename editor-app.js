@@ -3,7 +3,7 @@
 (function () {
   var LS_KEY = 'tribute-album-v1';
   var isLocal = location.protocol === 'file:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
-  var state, selectedId = null, undoStack = [], saveTimer = null, clipboard = null;
+  var state, selectedId = null, undoStack = [], saveTimer = null, clipboard = null, editingId = null;
   var currentPageIndex = 0; // 0 = cover, 1..N = interior pages, N+1 = closing
 
   // Single source of truth for album look:
@@ -114,6 +114,7 @@
     if (el._dragBound) return; el._dragBound = true;
     el.addEventListener('pointerdown', function (ev) {
       if (ev.target.classList.contains('rotate-handle')) return;
+      if (editingId || (ev.target && ev.target.isContentEditable)) return; // don't drag while editing text
       ev.preventDefault();
       if (selectedId !== id) selectItem(id);
       var rec = findItem(id); if (!rec) return;
@@ -270,14 +271,6 @@
       else { state.theme.accent = e.target.value; status('Đặt màu accent chung. Chọn 1 item để đổi màu riêng.'); }
     });
 
-    document.getElementById('btn-cover').addEventListener('click', function () {
-      pushUndo();
-      function setVar(v, val) { (state.cover.items || []).forEach(function (it) { if (it.variant === v) it.text = val; }); }
-      var rec = prompt('Tên người nhận:', state.cover.recipient); if (rec !== null) { state.cover.recipient = rec; setVar('v-recipient', rec); }
-      var ti = prompt('Tiêu đề:', state.cover.title); if (ti !== null) { state.cover.title = ti; setVar('v-title', ti); }
-      var dt = prompt('Ngày (vd 2026):', state.cover.date); if (dt !== null) { state.cover.date = dt; setVar('v-date', dt); }
-      currentPageIndex = 0; render(); autosave();
-    });
     document.getElementById('btn-closing').addEventListener('click', function () {
       pushUndo();
       var m = prompt('Lời nhắn kết:', state.closing.message); if (m !== null) state.closing.message = m;
@@ -319,6 +312,7 @@
     if (!document.body.classList.contains('mode-edit')) return;
     var tag = (e.target && e.target.tagName) || '';
     if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+    if (editingId || (e.target && e.target.isContentEditable)) return; // typing in a note
     var ctrl = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
     if (ctrl && k === 'z') { e.preventDefault(); undo(); }
     else if (ctrl && k === 'c') { if (selectedId) { e.preventDefault(); copyItem(); } }
@@ -329,17 +323,44 @@
     else if (e.key === 'ArrowLeft') { currentPageIndex--; render(); }
   });
 
-  // double-click a note / cover text to edit its words
+  // double-click a note / cover text -> edit words INLINE (no dialog box)
+  function startInlineEdit(itemEl, rec) {
+    var textEl = itemEl.querySelector('.note-paper,.cover-text'); if (!textEl) return;
+    editingId = rec.item.id;
+    itemEl.classList.add('editing');
+    textEl.setAttribute('contenteditable', 'true');
+    textEl.focus();
+    var range = document.createRange(); range.selectNodeContents(textEl);
+    var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
+    var before = rec.item.text || '';
+    function finish() {
+      textEl.removeEventListener('blur', finish);
+      textEl.removeEventListener('keydown', onkey);
+      textEl.removeAttribute('contenteditable');
+      itemEl.classList.remove('editing');
+      editingId = null;
+      var t = textEl.textContent;
+      if (t !== before) {
+        pushUndo(); rec.item.text = t;
+        if (rec.item.variant === 'v-title') state.cover.title = t;
+        else if (rec.item.variant === 'v-recipient') state.cover.recipient = t;
+        else if (rec.item.variant === 'v-date') state.cover.date = t;
+        autosave();
+      }
+      render();
+    }
+    function onkey(e) {
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); textEl.blur(); }
+      else if (e.key === 'Escape') { e.preventDefault(); textEl.textContent = before; textEl.blur(); }
+    }
+    textEl.addEventListener('blur', finish);
+    textEl.addEventListener('keydown', onkey);
+  }
   document.addEventListener('dblclick', function (e) {
     if (!document.body.classList.contains('mode-edit')) return;
     var el = e.target.closest && e.target.closest('.item'); if (!el) return;
     var r = findItem(el.getAttribute('data-id')); if (!r || r.item.type !== 'note') return;
-    var t = prompt('Sửa chữ:', r.item.text || ''); if (t === null) return;
-    pushUndo(); r.item.text = t;
-    if (r.item.variant === 'v-title') state.cover.title = t;
-    else if (r.item.variant === 'v-recipient') state.cover.recipient = t;
-    else if (r.item.variant === 'v-date') state.cover.date = t;
-    render(); autosave();
+    startInlineEdit(el, r);
   });
 
   window.addEventListener('resize', fitScale);
