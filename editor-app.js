@@ -39,12 +39,15 @@
     updatePageInfo();
   }
   function allPageEls() { return [].slice.call(document.querySelectorAll('#album .page')); }
+  function cW() { return (state.canvas && state.canvas.w) || Core.PAGE_W; }
+  function cH() { return (state.canvas && state.canvas.h) || Core.PAGE_H; }
   function fitScale() {
-    var k = Math.min((window.innerWidth - 48) / Core.PAGE_W, (window.innerHeight - 96) / Core.PAGE_H, 1);
+    var w = cW(), h = cH();
+    var k = Math.min((window.innerWidth - 48) / w, (window.innerHeight - 96) / h, 1);
     if (k <= 0) k = 0.2;
     var album = document.getElementById('album');
-    album.style.width = (Core.PAGE_W * k) + 'px';
-    album.style.height = (Core.PAGE_H * k) + 'px';
+    album.style.width = (w * k) + 'px';
+    album.style.height = (h * k) + 'px';
     allPageEls().forEach(function (pg) { pg.style.transform = 'scale(' + k + ')'; });
     album._scale = k;
     showOnlyCurrentPage();
@@ -135,8 +138,8 @@
         moved = true;
         var nx = ox + (e.clientX - startX) / scale;
         var ny = oy + (e.clientY - startY) / scale;
-        rec.item.x = Math.max(0, Math.min(Core.PAGE_W - 20, nx));
-        rec.item.y = Math.max(0, Math.min(Core.PAGE_H - 20, ny));
+        rec.item.x = Math.max(0, Math.min(cW() - 20, nx));
+        rec.item.y = Math.max(0, Math.min(cH() - 20, ny));
         el.style.left = rec.item.x + 'px'; el.style.top = rec.item.y + 'px';
       }
       function up() {
@@ -178,19 +181,12 @@
       var rec = findItem(id); if (!rec) return;
       var pre = JSON.stringify(state);
       var scale = document.getElementById('album')._scale || 1;
-      var sx = ev.clientX, sy = ev.clientY;
-      var w0 = rec.item.w || 200, f0 = rec.item.fontSize || defaultFont(rec.item);
-      var textEl = el.querySelector('.note-paper,.cover-text');
-      var fontMode = rec.item.type === 'note' && rec.item.nowrap;
+      var sx = ev.clientX, w0 = rec.item.w || 200;
       function move(e) {
-        var dx = (e.clientX - sx) / scale, dy = (e.clientY - sy) / scale;
-        if (fontMode) {
-          rec.item.fontSize = Math.max(8, Math.min(240, Math.round(f0 + (dx + dy) / 2 * 0.4)));
-          if (textEl) textEl.style.fontSize = rec.item.fontSize + 'px';
-        } else {
-          rec.item.w = Math.round(Math.max(60, Math.min(Core.PAGE_W, w0 + dx)));
-          el.style.width = rec.item.w + 'px';
-        }
+        var dx = (e.clientX - sx) / scale;
+        var maxW = cW() - rec.item.x - 8; // keep box inside canvas
+        rec.item.w = Math.round(Math.max(60, Math.min(maxW, w0 + dx)));
+        el.style.width = rec.item.w + 'px';
       }
       function up() {
         document.removeEventListener('pointermove', move);
@@ -233,10 +229,30 @@
     pushUndo();
     var it = JSON.parse(clipboard);
     it.id = uid(it.type === 'note' ? 'nt' : 'ph');
-    it.x = Math.max(0, Math.min(Core.PAGE_W - 40, (it.x || 60) + 26));
-    it.y = Math.max(0, Math.min(Core.PAGE_H - 40, (it.y || 60) + 26));
+    it.x = Math.max(0, Math.min(cW() - 40, (it.x || 60) + 26));
+    it.y = Math.max(0, Math.min(cH() - 40, (it.y || 60) + 26));
     it.z = arr.reduce(function (m, x) { return Math.max(m, x.z || 0); }, 0) + 1;
     arr.push(it); selectedId = it.id; render(); autosave(); status('Đã dán (duplicate).');
+  }
+
+  /* ---------- font size + canvas size ---------- */
+  function adjustFont(d) {
+    var r = selectedRec(); if (!r || r.item.type !== 'note') { status('Chọn 1 note/chữ.'); return; }
+    var f = Math.max(8, Math.min(240, (r.item.fontSize || defaultFont(r.item)) + d));
+    pushUndo(); r.item.fontSize = f; render(); autosave(); status('Cỡ chữ: ' + f + 'px');
+  }
+  function setCanvas(val) {
+    var p = String(val).split('x'), w = parseInt(p[0], 10), h = parseInt(p[1], 10);
+    if (!w || !h) return;
+    pushUndo(); state.canvas = { w: w, h: h };
+    itemArrays().forEach(function (arr) {
+      arr.forEach(function (it) {
+        if (it.w) it.w = Math.min(it.w, w - 16);
+        it.x = Math.max(0, Math.min(w - (it.w || 60), it.x));
+        it.y = Math.max(0, Math.min(h - 40, it.y));
+      });
+    });
+    render(); autosave(); status('Canvas ' + w + '×' + h);
   }
 
   /* ---------- toolbar wiring ---------- */
@@ -306,8 +322,13 @@
     document.getElementById('btn-wrap').addEventListener('click', function () {
       var r = selectedRec(); if (!r || r.item.type !== 'note') { status('Chọn 1 note/chữ.'); return; }
       pushUndo(); r.item.nowrap = !r.item.nowrap; render(); autosave();
-      status(r.item.nowrap ? 'Chữ 1 dòng (kéo ô vuông = đổi cỡ chữ)' : 'Cho xuống dòng (kéo ô vuông = đổi rộng)');
+      status(r.item.nowrap ? 'Chữ 1 dòng' : 'Cho xuống dòng (wrap trong box)');
     });
+    document.getElementById('btn-font-dec').addEventListener('click', function () { adjustFont(-4); });
+    document.getElementById('btn-font-inc').addEventListener('click', function () { adjustFont(4); });
+    var csel = document.getElementById('canvas-size');
+    csel.value = cW() + 'x' + cH();
+    csel.addEventListener('change', function (e) { setCanvas(e.target.value); });
     document.getElementById('btn-copy').addEventListener('click', copyItem);
     document.getElementById('btn-cut').addEventListener('click', cutItem);
     document.getElementById('btn-paste').addEventListener('click', pasteItem);

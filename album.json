@@ -21,8 +21,7 @@
         "w": 600,
         "rotation": 0,
         "z": 2,
-        "color": "#4A3B35",
-        "nowrap": true
+        "color": "#4A3B35"
       },
       {
         "id": "cv-recipient",
@@ -34,8 +33,7 @@
         "w": 500,
         "rotation": 0,
         "z": 3,
-        "color": "#FF8FB1",
-        "nowrap": true
+        "color": "#FF8FB1"
       },
       {
         "id": "cv-date",
@@ -47,8 +45,7 @@
         "w": 120,
         "rotation": 0,
         "z": 1,
-        "color": "#4A3B35",
-        "nowrap": true
+        "color": "#4A3B35"
       }
     ]
   },
@@ -316,5 +313,9 @@
       ]
     }
   ],
-  "autoplayMs": 3000
+  "autoplayMs": 3000,
+  "canvas": {
+    "w": 1040,
+    "h": 720
+  }
 }

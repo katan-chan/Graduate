@@ -53,15 +53,16 @@
   // cover title/recipient/date as draggable note items (variant-styled, transparent)
   function coverItems(title, recipient, date) {
     return [
-      { id: 'cv-title', type: 'note', variant: 'v-title', text: title || '', x: 220, y: 250, w: 600, rotation: 0, z: 2, color: '#4A3B35', nowrap: true },
-      { id: 'cv-recipient', type: 'note', variant: 'v-recipient', text: recipient || '', x: 270, y: 332, w: 500, rotation: 0, z: 3, color: '#FF8FB1', nowrap: true },
-      { id: 'cv-date', type: 'note', variant: 'v-date', text: date || '', x: 460, y: 468, w: 120, rotation: 0, z: 1, color: '#4A3B35', nowrap: true }
+      { id: 'cv-title', type: 'note', variant: 'v-title', text: title || '', x: 220, y: 232, w: 600, rotation: 0, z: 2, color: '#4A3B35' },
+      { id: 'cv-recipient', type: 'note', variant: 'v-recipient', text: recipient || '', x: 220, y: 320, w: 600, rotation: 0, z: 3, color: '#FF8FB1' },
+      { id: 'cv-date', type: 'note', variant: 'v-date', text: date || '', x: 460, y: 470, w: 120, rotation: 0, z: 1, color: '#4A3B35' }
     ];
   }
 
   function createDefaultState() {
     return {
       version: STATE_VERSION,
+      canvas: { w: 1040, h: 720 },
       theme: { primary: '#FF8FB1', secondary: '#FFD670', accent: '#A8E6CF' },
       cover: { recipient: 'Tên bạn', title: 'Chúc mừng tốt nghiệp', date: '', heroPhoto: '', items: coverItems('Chúc mừng tốt nghiệp', 'Tên bạn', '') },
       closing: { message: 'Chúc cậu luôn hạnh phúc và thành công!', signature: '' },
@@ -72,14 +73,12 @@
   function migrate(data) {
     // v1 is current. Future: if (data.version < 2) { ...transform... }
     data.version = STATE_VERSION;
+    if (!data.canvas || !data.canvas.w) data.canvas = { w: 1040, h: 720 };
     if (!data.theme) data.theme = createDefaultState().theme;
     if (!data.cover) data.cover = createDefaultState().cover;
     if (!data.closing) data.closing = createDefaultState().closing;
     if (data.cover && !Array.isArray(data.cover.items)) {
       data.cover.items = coverItems(data.cover.title, data.cover.recipient, data.cover.date);
-    }
-    if (data.cover && Array.isArray(data.cover.items)) {
-      data.cover.items.forEach(function (it) { if (it.variant && it.nowrap === undefined) it.nowrap = true; });
     }
     return data;
   }
@@ -136,19 +135,20 @@
         if (item.color) note.style.setProperty('--note-color', item.color);
       }
       if (item.fontSize) note.style.fontSize = item.fontSize + 'px';
-      if (item.nowrap) { note.style.whiteSpace = 'nowrap'; note.style.overflow = 'visible'; }
+      if (item.nowrap) note.style.whiteSpace = 'nowrap';
       note.textContent = item.text || '';
       el.appendChild(note);
     }
     return el;
   }
 
-  function renderPage(page) {
+  function renderPage(page, cw, ch) {
+    cw = cw || PAGE_W; ch = ch || PAGE_H;
     const p = document.createElement('div');
     p.className = 'page';
     p.setAttribute('data-page-id', page.id);
-    p.style.width = PAGE_W + 'px';
-    p.style.height = PAGE_H + 'px';
+    p.style.width = cw + 'px';
+    p.style.height = ch + 'px';
     (page.items || []).slice().sort(function (a, b) { return (a.z || 0) - (b.z || 0); })
       .forEach(function (it) { p.appendChild(renderItemEl(it)); });
     return p;
@@ -156,20 +156,22 @@
 
   function renderAlbum(container, state) {
     container.textContent = '';
+    var cw = (state.canvas && state.canvas.w) || PAGE_W;
+    var ch = (state.canvas && state.canvas.h) || PAGE_H;
     // cover — draggable title/recipient/date note items
     const cover = document.createElement('div');
     cover.className = 'page page-cover';
-    cover.style.width = PAGE_W + 'px'; cover.style.height = PAGE_H + 'px';
+    cover.style.width = cw + 'px'; cover.style.height = ch + 'px';
     ((state.cover && state.cover.items) || []).slice()
       .sort(function (a, b) { return (a.z || 0) - (b.z || 0); })
       .forEach(function (it) { cover.appendChild(renderItemEl(it)); });
     container.appendChild(cover);
     // interior pages
-    (state.pages || []).forEach(function (pg) { container.appendChild(renderPage(pg)); });
+    (state.pages || []).forEach(function (pg) { container.appendChild(renderPage(pg, cw, ch)); });
     // closing
     const cl = document.createElement('div');
     cl.className = 'page page-closing';
-    cl.style.width = PAGE_W + 'px'; cl.style.height = PAGE_H + 'px';
+    cl.style.width = cw + 'px'; cl.style.height = ch + 'px';
     const msg = document.createElement('div'); msg.className = 'closing-msg'; msg.textContent = state.closing.message || '';
     const sig = document.createElement('div'); sig.className = 'closing-sig'; sig.textContent = state.closing.signature || '';
     cl.appendChild(msg); cl.appendChild(sig);
@@ -213,9 +215,10 @@
     "  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;",
     "  var idx=0;",
     "  function fit(){",
-    "    var k=Math.min((window.innerWidth-48)/PAGE_W,(window.innerHeight-64)/PAGE_H,1);",
+    "    var C=(window.__ALBUM__&&window.__ALBUM__.canvas)||{w:PAGE_W,h:PAGE_H};",
+    "    var k=Math.min((window.innerWidth-48)/C.w,(window.innerHeight-64)/C.h,1);",
     "    var album=document.getElementById('album');",
-    "    album.style.width=(PAGE_W*k)+'px';album.style.height=(PAGE_H*k)+'px';",
+    "    album.style.width=(C.w*k)+'px';album.style.height=(C.h*k)+'px';",
     "    pages.forEach(function(pg){pg.style.transform='scale('+k+')';});",
     "  }",
     "  var DELAY=(window.__ALBUM__&&window.__ALBUM__.autoplayMs)||3000;var timer=null;",
