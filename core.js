@@ -329,7 +329,7 @@
     migrate: migrate, loadState: loadState,
     PAGE_W: PAGE_W, PAGE_H: PAGE_H,
     renderItemEl: renderItemEl, renderPage: renderPage, renderAlbum: renderAlbum,
-    initViewer: initViewer,
+    initViewer: initViewer, initDecor: initDecor,
     VIEW_NAV_JS: VIEW_NAV_JS, EDIT_SENTINEL: EDIT_SENTINEL, VIEW_CSS: VIEW_CSS,
     buildViewerScript: buildViewerScript, buildExportHtml: buildExportHtml
   };
