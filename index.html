@@ -51,7 +51,6 @@ function renderItemEl(item) {
         if (item.color) note.style.setProperty('--note-color', item.color);
       }
       if (item.fontSize) note.style.fontSize = item.fontSize + 'px';
-      if (item.nowrap) note.style.whiteSpace = 'nowrap';
       note.textContent = item.text || '';
       el.appendChild(note);
     }

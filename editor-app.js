@@ -319,11 +319,6 @@
       removeItem(r);
       selectedId = null; render(); autosave();
     });
-    document.getElementById('btn-wrap').addEventListener('click', function () {
-      var r = selectedRec(); if (!r || r.item.type !== 'note') { status('Chọn 1 note/chữ.'); return; }
-      pushUndo(); r.item.nowrap = !r.item.nowrap; render(); autosave();
-      status(r.item.nowrap ? 'Chữ 1 dòng' : 'Cho xuống dòng (wrap trong box)');
-    });
     document.getElementById('btn-font-dec').addEventListener('click', function () { adjustFont(-4); });
     document.getElementById('btn-font-inc').addEventListener('click', function () { adjustFont(4); });
     var csel = document.getElementById('canvas-size');

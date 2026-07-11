@@ -80,6 +80,10 @@
     if (data.cover && !Array.isArray(data.cover.items)) {
       data.cover.items = coverItems(data.cover.title, data.cover.recipient, data.cover.date);
     }
+    // Text always wraps to fit its box now; drop any legacy 1-line flag.
+    function stripNowrap(items) { if (Array.isArray(items)) items.forEach(function (it) { delete it.nowrap; }); }
+    if (data.cover) stripNowrap(data.cover.items);
+    if (Array.isArray(data.pages)) data.pages.forEach(function (p) { stripNowrap(p.items); });
     return data;
   }
 
@@ -135,7 +139,6 @@
         if (item.color) note.style.setProperty('--note-color', item.color);
       }
       if (item.fontSize) note.style.fontSize = item.fontSize + 'px';
-      if (item.nowrap) note.style.whiteSpace = 'nowrap';
       note.textContent = item.text || '';
       el.appendChild(note);
     }
