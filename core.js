@@ -185,17 +185,28 @@
     if (document.querySelector('.decor')) return;
     var d = document.createElement('div');
     d.className = 'decor';
-    var D = [['🎓', 5, 12, 40, 0], ['✨', 18, 82, 26, 1.2], ['💛', 89, 16, 32, 0.6],
-      ['🌸', 82, 80, 34, 2.1], ['⭐', 11, 58, 24, 1.6], ['💕', 46, 6, 26, 0.3],
-      ['🎓', 93, 62, 30, 1.9], ['✨', 38, 92, 22, 0.9], ['🌸', 27, 22, 24, 2.4],
-      ['💛', 70, 90, 26, 1.1], ['⭐', 62, 74, 22, 0.4], ['💕', 7, 88, 28, 1.7],
-      ['✨', 96, 44, 22, 2.2], ['🎀', 3, 34, 26, 1.4], ['🎀', 90, 88, 24, 0.8]];
-    D.forEach(function (o) {
+    // Cute gradient stickers as inline SVG (self-contained; __U__ -> unique gradient ids).
+    var S = [
+      /* 0 heart   */ '<svg viewBox="0 0 100 100"><defs><linearGradient id="h__U__" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFB3CC"/><stop offset="1" stop-color="#FF6F9C"/></linearGradient></defs><path d="M50 86C22 66 8 50 8 32 8 18 19 8 32 8 41 8 47 13 50 20 53 13 59 8 68 8 81 8 92 18 92 32 92 50 78 66 50 86Z" fill="url(#h__U__)"/><ellipse cx="34" cy="27" rx="8" ry="6" fill="#fff" opacity=".5"/></svg>',
+      /* 1 star    */ '<svg viewBox="0 0 100 100"><defs><linearGradient id="s__U__" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFEBA6"/><stop offset="1" stop-color="#FFC53D"/></linearGradient></defs><path d="M50 8 61 37 92 38 67 58 76 89 50 71 24 89 33 58 8 38 39 37Z" fill="url(#s__U__)" stroke="#FFB627" stroke-width="2.5" stroke-linejoin="round"/></svg>',
+      /* 2 sparkle */ '<svg viewBox="0 0 100 100"><defs><radialGradient id="k__U__"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#FFEFB0"/><stop offset="1" stop-color="#FFD670"/></radialGradient></defs><path d="M50 5C54 30 70 46 95 50 70 54 54 70 50 95 46 70 30 54 5 50 30 46 46 30 50 5Z" fill="url(#k__U__)"/></svg>',
+      /* 3 flower  */ '<svg viewBox="0 0 100 100"><defs><radialGradient id="fp__U__" cx="50%" cy="30%"><stop offset="0" stop-color="#FFD9E4"/><stop offset="1" stop-color="#FF8FB1"/></radialGradient><radialGradient id="fc__U__"><stop offset="0" stop-color="#FFEAA0"/><stop offset="1" stop-color="#FFC94D"/></radialGradient></defs><g fill="url(#fp__U__)"><ellipse cx="50" cy="20" rx="14" ry="18"/><ellipse cx="79" cy="41" rx="14" ry="18" transform="rotate(72 79 41)"/><ellipse cx="68" cy="76" rx="14" ry="18" transform="rotate(144 68 76)"/><ellipse cx="32" cy="76" rx="14" ry="18" transform="rotate(216 32 76)"/><ellipse cx="21" cy="41" rx="14" ry="18" transform="rotate(288 21 41)"/></g><circle cx="50" cy="50" r="13" fill="url(#fc__U__)"/></svg>',
+      /* 4 bow     */ '<svg viewBox="0 0 100 100"><defs><linearGradient id="b__U__" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFB9CD"/><stop offset="1" stop-color="#FF7EA4"/></linearGradient></defs><g fill="url(#b__U__)"><path d="M50 50C38 33 13 29 11 40 9 50 9 54 11 64 13 75 38 67 50 50Z"/><path d="M50 50C62 33 87 29 89 40 91 50 91 54 89 64 87 75 62 67 50 50Z"/><circle cx="50" cy="50" r="9"/></g><ellipse cx="30" cy="45" rx="4" ry="7" fill="#fff" opacity=".35"/></svg>',
+      /* 5 cap     */ '<svg viewBox="0 0 100 100"><defs><linearGradient id="c__U__" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7A6AA6"/><stop offset="1" stop-color="#4A3B6B"/></linearGradient></defs><path d="M50 24 93 40 50 56 7 40Z" fill="url(#c__U__)"/><path d="M28 47v13c0 8 44 8 44 0V47L50 56Z" fill="url(#c__U__)" opacity=".92"/><path d="M93 40v17" stroke="#4A3B6B" stroke-width="3" stroke-linecap="round"/><circle cx="93" cy="59" r="4.5" fill="#FFD670"/></svg>'
+    ];
+    var D = [[5, 6, 10, 46, 0], [2, 17, 80, 30, 1.2], [0, 88, 14, 40, 0.6],
+      [3, 82, 78, 44, 2.1], [1, 10, 55, 30, 1.6], [0, 45, 5, 30, 0.3],
+      [5, 92, 60, 38, 1.9], [2, 37, 90, 26, 0.9], [3, 25, 20, 34, 2.4],
+      [0, 69, 88, 30, 1.1], [1, 60, 72, 26, 0.4], [4, 5, 86, 34, 1.7],
+      [2, 95, 42, 26, 2.2], [4, 3, 32, 32, 1.4], [3, 90, 90, 30, 0.8],
+      [1, 33, 40, 24, 2.7], [2, 52, 30, 22, 1.0], [0, 15, 34, 26, 3.0]];
+    D.forEach(function (o, i) {
       var s = document.createElement('span');
-      s.className = 'doodle';
-      s.textContent = o[0];
+      s.className = 'doodle' + (o[0] === 1 || o[0] === 2 ? ' twinkle' : '');
       s.style.left = o[1] + '%'; s.style.top = o[2] + '%';
-      s.style.fontSize = o[3] + 'px'; s.style.animationDelay = o[4] + 's';
+      s.style.width = o[3] + 'px'; s.style.height = o[3] + 'px';
+      s.style.animationDelay = o[4] + 's';
+      s.innerHTML = S[o[0]].replace(/__U__/g, 'd' + i);
       d.appendChild(s);
     });
     document.body.appendChild(d);
@@ -249,8 +260,11 @@
     "html,body{margin:0;height:100%;color:var(--ink);font-family:'Quicksand','Segoe UI',system-ui,sans-serif;}",
     "body{background:radial-gradient(900px 640px at 12% 8%,#FFE3EF,transparent 60%),radial-gradient(820px 560px at 88% 92%,#FFF3CE,transparent 60%),radial-gradient(700px 520px at 78% 6%,#E7F6EE,transparent 55%),linear-gradient(135deg,#FDEFEF 0%,#F6ECDD 55%,#EFEBF7 100%);background-attachment:fixed;}",
     ".decor{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}",
-    ".doodle{position:absolute;opacity:.5;line-height:1;animation:floaty 6s ease-in-out infinite;will-change:transform;}",
+    ".doodle{position:absolute;opacity:.82;animation:floaty 6s ease-in-out infinite;will-change:transform;filter:drop-shadow(0 4px 7px rgba(74,59,53,.14));}",
+    ".doodle svg{width:100%;height:100%;display:block;overflow:visible;}",
+    ".doodle.twinkle{animation:floaty 6s ease-in-out infinite,twinkle 3.2s ease-in-out infinite;}",
     "@keyframes floaty{0%,100%{transform:translateY(0) rotate(-5deg);}50%{transform:translateY(-18px) rotate(6deg);}}",
+    "@keyframes twinkle{0%,100%{opacity:.55;}50%{opacity:1;}}",
     ".stage{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;min-height:100vh;overflow:hidden;padding:24px;}",
     "#album{position:relative;}",
     ".page{position:absolute;top:0;left:0;background:var(--paper);border-radius:14px;",
@@ -276,7 +290,7 @@
     ".closing-msg{font-family:'Dancing Script',cursive;color:var(--ink);font-size:44px;}.closing-sig{font-size:26px;font-family:'Dancing Script',cursive;opacity:.8;}",
     ".page{transition:opacity .55s ease,transform .55s ease;}",
     ".page.turn-enter{opacity:0;transform:translateX(46px) rotate(1.2deg) scale(.98);}",
-    "@media (prefers-reduced-motion: reduce){.page{transition:none;}.page.turn-enter{opacity:1;transform:none;}.doodle{animation:none;}}"
+    "@media (prefers-reduced-motion: reduce){.page{transition:none;}.page.turn-enter{opacity:1;transform:none;}.doodle,.doodle.twinkle{animation:none;}}"
   ].join('');
 
   function buildViewerScript() {
