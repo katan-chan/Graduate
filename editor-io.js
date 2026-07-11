@@ -25,8 +25,8 @@
         Promise.all([ProjectFS.write('index.html', html), ProjectFS.write('album.json', json)]).then(function (rs) {
           var allFs = rs.every(function (r) { return r.mode === 'fs'; });
           api.status(allFs
-            ? 'Đã lưu index.html + album.json vào "' + ProjectFS.dirName() + '". Giờ chỉ cần git push.'
-            : 'Đã tải index.html + album.json về Downloads.');
+            ? 'Đã cập nhật index.html + album.json trong repo "' + ProjectFS.dirName() + '".'
+            : 'Đã tải index.html + album.json về Downloads (mở qua localhost để ghi thẳng vào repo).');
         });
       } else {
         download('index.html', html, 'text/html;charset=utf-8');

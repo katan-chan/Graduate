@@ -5,10 +5,10 @@ Album ảnh dạng lật, cute, tự sắp bố cục — chạy offline, host f
 ## Làm album (trên máy bạn)
 1. Bỏ ảnh vào folder `photos/` (tên file nên **không dấu, không khoảng trắng** cho chắc).
 2. Note lưu thành file `.txt` (UTF-8) trong `notes/` — editor tự tạo file cho bạn (xem dưới).
-3. Mở `editor.html`. Muốn **+Note ghi thẳng `.txt` vào `notes/`** thì chạy qua localhost:
-   trong folder này mở terminal, gõ `python -m http.server 8000` rồi vào
-   `http://localhost:8000/editor.html` (Chrome/Edge). Double-click (`file://`) vẫn sửa được
-   nhưng note sẽ **tải `.txt` về Downloads** để bạn tự kéo vào `notes/`.
+3. **Double-click `serve.cmd`** (Windows) — nó chạy localhost từ đúng thư mục repo và mở editor.
+   Đây là cách để nút **💾 Lưu ghi thẳng `index.html` vào repo này** và **+Note ghi `.txt` vào `notes/`**.
+   (Mở `editor.html` bằng double-click = `file://` sẽ KHÔNG ghi được vào folder — Save chỉ tải về Downloads.)
+   Lần đầu bấm **📁 Thư mục dự án** chọn chính thư mục repo (`d:\Graduate`); sau đó nhớ luôn.
 4. **+ Trang** → **+ Ảnh** (chọn ảnh đã bỏ trong `photos/`) → kéo để di chuyển, chọn ảnh rồi
    dùng nút tròn phía trên để xoay.
    **📁 notes/** chọn thư mục `notes/` một lần (nhớ qua các lần mở, chỉ hỏi lại quyền khi ghi).
