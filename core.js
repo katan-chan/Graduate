@@ -132,6 +132,7 @@
         note.className = 'note-paper';
         if (item.color) note.style.setProperty('--note-color', item.color);
       }
+      if (item.fontSize) note.style.fontSize = item.fontSize + 'px';
       note.textContent = item.text || '';
       el.appendChild(note);
     }

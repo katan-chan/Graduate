@@ -19,6 +19,9 @@ body.mode-edit .item.selected{outline:2px dashed var(--primary);outline-offset:4
 .rotate-handle{position:absolute;top:-28px;left:50%;transform:translateX(-50%);width:20px;height:20px;
   border-radius:50%;background:#fff;border:2px solid var(--primary);cursor:grab;display:none;z-index:99;}
 body.mode-edit .item.selected .rotate-handle{display:block;}
+.resize-handle{position:absolute;bottom:-9px;right:-9px;width:16px;height:16px;border-radius:4px;
+  background:#fff;border:2px solid var(--primary);cursor:nwse-resize;display:none;z-index:99;}
+body.mode-edit .item.selected .resize-handle{display:block;}
 body.mode-edit .item .note-paper,body.mode-edit .item .cover-text{cursor:text;}
 .item.editing{cursor:text;}
 .item.editing .note-paper,.item.editing .cover-text{outline:2px solid var(--primary);outline-offset:3px;background-clip:padding-box;}

@@ -104,16 +104,26 @@
             var h = document.createElement('div'); h.className = 'rotate-handle'; el.appendChild(h);
             bindRotate(h, el, id);
           }
+          if (!el.querySelector('.resize-handle')) {
+            var rh = document.createElement('div'); rh.className = 'resize-handle'; el.appendChild(rh);
+            bindResize(rh, el, id);
+          }
         }
       });
     });
   }
   function selectItem(id) { selectedId = id; render(); }
+  function defaultFont(item) {
+    if (item.variant === 'v-title') return 56;
+    if (item.variant === 'v-recipient') return 80;
+    if (item.variant === 'v-date') return 22;
+    return 20; // note-paper
+  }
 
   function bindDrag(el, id) {
     if (el._dragBound) return; el._dragBound = true;
     el.addEventListener('pointerdown', function (ev) {
-      if (ev.target.classList.contains('rotate-handle')) return;
+      if (ev.target.classList.contains('rotate-handle') || ev.target.classList.contains('resize-handle')) return;
       if (editingId || (ev.target && ev.target.isContentEditable)) return; // don't drag while editing text
       ev.preventDefault();
       if (selectedId !== id) selectItem(id);
@@ -155,6 +165,36 @@
         document.removeEventListener('pointermove', move);
         document.removeEventListener('pointerup', up);
         undoStack.push(pre); if (undoStack.length > 30) undoStack.shift(); autosave();
+      }
+      document.addEventListener('pointermove', move);
+      document.addEventListener('pointerup', up);
+    });
+  }
+
+  // resize: drag corner -> change width; text also scales font proportionally
+  function bindResize(handle, el, id) {
+    handle.addEventListener('pointerdown', function (ev) {
+      ev.preventDefault(); ev.stopPropagation();
+      var rec = findItem(id); if (!rec) return;
+      var pre = JSON.stringify(state);
+      var scale = document.getElementById('album')._scale || 1;
+      var startX = ev.clientX, w0 = rec.item.w || 200;
+      var f0 = rec.item.fontSize || defaultFont(rec.item);
+      var textEl = el.querySelector('.note-paper,.cover-text');
+      function move(e) {
+        var nw = Math.max(60, Math.min(Core.PAGE_W, w0 + (e.clientX - startX) / scale));
+        var ratio = nw / w0;
+        rec.item.w = Math.round(nw);
+        el.style.width = rec.item.w + 'px';
+        if (rec.item.type === 'note') {
+          rec.item.fontSize = Math.max(8, Math.round(f0 * ratio));
+          if (textEl) textEl.style.fontSize = rec.item.fontSize + 'px';
+        }
+      }
+      function up() {
+        document.removeEventListener('pointermove', move);
+        document.removeEventListener('pointerup', up);
+        undoStack.push(pre); if (undoStack.length > 30) undoStack.shift(); autosave(); render();
       }
       document.addEventListener('pointermove', move);
       document.addEventListener('pointerup', up);
