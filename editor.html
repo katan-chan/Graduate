@@ -18,7 +18,9 @@
     <button id="btn-next-page" title="Trang sau">▶</button>
     <span class="tb-sep"></span>
     <button id="btn-add-photo">+ Ảnh</button>
-    <button id="btn-add-note">+ Note (.txt)</button>
+    <button id="btn-add-note" title="Tạo note mới + file .txt trong notes/">+ Note</button>
+    <button id="btn-load-note" title="Nạp .txt có sẵn từ notes/">📂 .txt</button>
+    <button id="btn-notes-dir" title="Chọn thư mục notes/ để ghi file .txt">📁 notes/</button>
     <button id="btn-add-page">+ Trang</button>
     <button id="btn-del-page">Xóa trang</button>
     <span class="tb-sep"></span>
@@ -58,6 +60,7 @@
   <input type="file" id="file-proj" accept=".json,application/json" hidden>
 
   <script src="core.js"></script>
+  <script src="editor-notes.js"></script>
   <script src="editor-io.js"></script>
   <script src="editor-app.js"></script>
 </body>

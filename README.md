@@ -4,12 +4,17 @@ Album ảnh dạng lật, cute, tự sắp bố cục — chạy offline, host f
 
 ## Làm album (trên máy bạn)
 1. Bỏ ảnh vào folder `photos/` (tên file nên **không dấu, không khoảng trắng** cho chắc).
-2. (Tùy chọn) Soạn note trong các file `.txt` (lưu **UTF-8**), để trong `notes/`.
-3. Mở `editor.html` bằng cách **double-click** (chạy `file://`). Thanh công cụ hiện ra.
+2. Note lưu thành file `.txt` (UTF-8) trong `notes/` — editor tự tạo file cho bạn (xem dưới).
+3. Mở `editor.html`. Muốn **+Note ghi thẳng `.txt` vào `notes/`** thì chạy qua localhost:
+   trong folder này mở terminal, gõ `python -m http.server 8000` rồi vào
+   `http://localhost:8000/editor.html` (Chrome/Edge). Double-click (`file://`) vẫn sửa được
+   nhưng note sẽ **tải `.txt` về Downloads** để bạn tự kéo vào `notes/`.
 4. **+ Trang** → **+ Ảnh** (chọn ảnh đã bỏ trong `photos/`) → kéo để di chuyển, chọn ảnh rồi
-   dùng nút tròn phía trên để xoay. **+ Note (.txt)** để nạp file note.
-   **Caption** thêm chú thích dưới ảnh. **Màu** đổi màu note/băng dính của item đang chọn.
-   **Sửa bìa** / **Trang kết** cho tên người nhận + lời nhắn.
+   dùng nút tròn phía trên để xoay.
+   **📁 notes/** chọn thư mục `notes/` một lần (nhớ qua các lần mở, chỉ hỏi lại quyền khi ghi).
+   **+ Note** tạo note mới + file `note-*.txt` trong `notes/`; sửa chữ inline sẽ tự cập nhật file.
+   **📂 .txt** nạp file note có sẵn. **Caption** thêm chú thích dưới ảnh + ghi `cap-*.txt`.
+   **Màu** đổi màu note/băng dính của item đang chọn. **Sửa bìa** / **Trang kết** cho tên + lời nhắn.
 5. **◀ ▶** hoặc phím `←/→` để chuyển trang. `Ctrl+Z` hoàn tác. `Delete` xóa item đang chọn.
 6. **💾 Lưu project** → tải `album.json` (bản gốc, mở lại bằng **📂 Mở project**).
 7. **👁 Preview** để xem thử sạch (giống bản host).

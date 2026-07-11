@@ -210,6 +210,39 @@
     pushUndo(); arr.push(item); selectedId = item.id; render(); autosave();
   }
 
+  /* ---------- notes as real .txt files in the notes/ folder ---------- */
+  var DEFAULT_NOTE = 'Viết lời nhắn ở đây…';
+  function baseName(p) { return String(p || '').split('/').pop(); }
+  function safeSlug(s) { return String(s).replace(/[^a-z0-9._-]+/gi, '') || 'x'; }
+  function noteFileName(id) { return 'note-' + safeSlug(id) + '.txt'; }
+  function captionFileName(src) { return 'cap-' + safeSlug(baseName(src).replace(/\.[^.]+$/, '')) + '.txt'; }
+
+  function chooseNotesDir() {
+    if (!window.NotesFS || !NotesFS.supported()) {
+      status('Không hỗ trợ ghi thẳng (cần Chrome/Edge qua localhost). .txt sẽ tải về Downloads.');
+      return;
+    }
+    NotesFS.pickDir().then(function (r) {
+      if (r.ok) status('Đã chọn thư mục "' + r.name + '" — +Note/Caption sẽ ghi .txt vào đây.');
+      else if (r.reason === 'cancel') status('Đã hủy chọn thư mục.');
+      else status('Không chọn được thư mục — .txt sẽ tải về Downloads.');
+    });
+  }
+  // Write text to notes/<filename>; onLinked(link|null) gets the stored path if ghi thẳng thành công.
+  function writeNoteFile(filename, text, onLinked) {
+    if (!window.NotesFS) { onLinked && onLinked(null); return; }
+    NotesFS.write(filename, text).then(function (res) {
+      if (res.mode === 'fs') { status('Đã ghi ' + res.path); onLinked && onLinked('notes/' + filename); }
+      else { status('Đã tải ' + filename + ' về Downloads — kéo vào notes/. (Mở qua localhost để ghi thẳng.)'); onLinked && onLinked(null); }
+    });
+  }
+  function createNote() {
+    if (!currentItems()) { alert('Trang kết không thêm được. Mở Bìa hoặc một trang trong.'); return; }
+    var item = { id: uid('nt'), type: 'note', text: DEFAULT_NOTE, w: 240, color: '#FFB5A7' };
+    addItemToCurrentPage(item);
+    writeNoteFile(noteFileName(item.id), DEFAULT_NOTE, function (link) { if (link) { item.file = link; autosave(); } });
+  }
+
   /* ---------- clipboard: copy / cut / paste (duplicate) ---------- */
   function copyItem() {
     var r = selectedRec(); if (!r) { status('Chọn 1 item để copy.'); return; }
@@ -272,7 +305,9 @@
       e.target.value = '';
     });
 
-    document.getElementById('btn-add-note').addEventListener('click', function () { document.getElementById('file-notes').click(); });
+    document.getElementById('btn-add-note').addEventListener('click', createNote);
+    document.getElementById('btn-load-note').addEventListener('click', function () { document.getElementById('file-notes').click(); });
+    document.getElementById('btn-notes-dir').addEventListener('click', chooseNotesDir);
     document.getElementById('file-notes').addEventListener('change', function (e) {
       var files = [].slice.call(e.target.files); if (!files.length) return;
       files.forEach(function (f) {
@@ -313,6 +348,7 @@
       var r = selectedRec(); if (!r || r.item.type !== 'photo') { status('Chọn 1 ảnh trước.'); return; }
       var c = prompt('Caption dưới ảnh:', r.item.caption || '');
       if (c === null) return; pushUndo(); r.item.caption = c; r.item.alt = r.item.alt || c; render(); autosave();
+      if (c.trim()) writeNoteFile(captionFileName(r.item.src), c, function (link) { if (link) { r.item.capFile = link; autosave(); } });
     });
     document.getElementById('btn-del-item').addEventListener('click', function () {
       var r = selectedRec(); if (!r) { status('Chọn 1 item trước.'); return; } pushUndo();
@@ -408,6 +444,7 @@
         else if (rec.item.variant === 'v-recipient') state.cover.recipient = t;
         else if (rec.item.variant === 'v-date') state.cover.date = t;
         autosave();
+        if (rec.item.file && window.NotesFS) NotesFS.write(baseName(rec.item.file), t); // keep .txt in sync
       }
       render();
     }
@@ -433,6 +470,7 @@
   render();
   if (isLocal) { enterEdit(); }
   else { showHostedHint(); }
+  if (window.NotesFS) NotesFS.restore(); // re-attach a previously granted notes/ folder (permission re-asked on first write)
 
   // test/debug bridge
   window.__EDITOR__ = {
@@ -440,6 +478,7 @@
     render: render, status: status,
     addPhotoByName: function (name) { addItemToCurrentPage({ id: uid('ph'), type: 'photo', src: 'photos/' + name, alt: '', caption: '', w: 260, color: '#FFD670', tape: 'washi' }); },
     addNoteText: function (t) { addItemToCurrentPage({ id: uid('nt'), type: 'note', text: t, w: 240, color: '#FFB5A7' }); },
+    createNote: createNote,
     goPage: function (i) { currentPageIndex = i; render(); },
     select: selectItem,
     copy: copyItem, cut: cutItem, paste: pasteItem
