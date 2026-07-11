@@ -6,7 +6,7 @@
     "accent": "#A8E6CF"
   },
   "cover": {
-    "recipient": "Tên bạn ❤",
+    "recipient": "Nguyễn Thùy Trang",
     "title": "Chúc mừng tốt nghiệp",
     "date": "2026",
     "heroPhoto": "",
@@ -16,8 +16,8 @@
         "type": "note",
         "variant": "v-title",
         "text": "Chúc mừng tốt nghiệp",
-        "x": 220,
-        "y": 250,
+        "x": 225,
+        "y": 253,
         "w": 600,
         "rotation": 0,
         "z": 2,
@@ -27,13 +27,14 @@
         "id": "cv-recipient",
         "type": "note",
         "variant": "v-recipient",
-        "text": "Tên bạn ❤",
-        "x": 270,
-        "y": 332,
-        "w": 500,
+        "text": "Nguyễn Thùy Trang",
+        "x": 258,
+        "y": 349,
+        "w": 523,
         "rotation": 0,
         "z": 3,
-        "color": "#FF8FB1"
+        "color": "#FF8FB1",
+        "fontSize": 58
       },
       {
         "id": "cv-date",
@@ -50,8 +51,8 @@
     ]
   },
   "closing": {
-    "message": "Cảm ơn cậu vì tất cả những kỷ niệm. Chúc cậu ra trường rực rỡ, đi thật xa và luôn hạnh phúc!",
-    "signature": "— Những đứa bạn thương cậu"
+    "message": "Hết gòi hẹ hẹ hẹ...\nTạm bịt thanh xuân vườn trường\nTạm bịt tuổi 3.(6+1)",
+    "signature": "— From me"
   },
   "pages": [
     {
@@ -126,6 +127,28 @@
           "z": 5,
           "tape": "washi",
           "color": "#C9B6E4"
+        },
+        {
+          "id": "nt-icxa03",
+          "type": "note",
+          "text": "He đủ ảnh 4 năm luôn mà :))",
+          "w": 308,
+          "color": "#ffc8bd",
+          "x": 386,
+          "y": 469,
+          "rotation": 0.21299999999999986,
+          "z": 6
+        },
+        {
+          "id": "nt-53yd7",
+          "type": "note",
+          "text": "Ảnh Hạnh t thấy hài nên t thêm vô :))",
+          "w": 240,
+          "color": "#feffbd",
+          "x": 746,
+          "y": 594,
+          "rotation": -0.32099999999999995,
+          "z": 7
         }
       ]
     },
@@ -187,6 +210,28 @@
           "z": 4,
           "tape": "washi",
           "color": "#A0D2EB"
+        },
+        {
+          "id": "nt-3uablu",
+          "type": "note",
+          "text": "Sao ảnh m toàn F monster thế này",
+          "w": 367,
+          "color": "#ffcccc",
+          "x": 105,
+          "y": 398,
+          "rotation": 0.42900000000000005,
+          "z": 5
+        },
+        {
+          "id": "nt-omj7xa",
+          "type": "note",
+          "text": "Well hi vọng t là một trong những người gắn bó với m nhất trong 4 năm đại học :))",
+          "w": 437,
+          "color": "#fffbcc",
+          "x": 415,
+          "y": 586,
+          "rotation": 0.33899999999999997,
+          "z": 6
         }
       ]
     },
@@ -248,6 +293,17 @@
           "z": 4,
           "tape": "washi",
           "color": "#A0D2EB"
+        },
+        {
+          "id": "nt-j70gco",
+          "type": "note",
+          "text": "Mình cũng có nhiều kỉ niệm vui và t may mắn chụp được vài khoảnh khắc m thấy vui :))",
+          "w": 463,
+          "color": "#FFB5A7",
+          "x": 533,
+          "y": 490,
+          "rotation": 13,
+          "z": 5
         }
       ]
     },
@@ -260,9 +316,9 @@
           "src": "photos/Messenger_creation_d2d9ce94-35bb-47d2-91d9-f2bd80ac8cd5.png",
           "alt": "",
           "caption": "",
-          "x": 101,
-          "y": 40,
-          "w": 150,
+          "x": 58,
+          "y": 210,
+          "w": 139,
           "rotation": -3,
           "z": 1,
           "tape": "washi",
@@ -288,7 +344,7 @@
           "src": "photos/Messenger_creation_F47F5076-320B-4AE6-B55A-E54BB0B22023.jpeg",
           "alt": "",
           "caption": "",
-          "x": 440,
+          "x": 237,
           "y": 74,
           "w": 161,
           "rotation": -5,
@@ -297,18 +353,40 @@
           "color": "#A8E6CF"
         },
         {
-          "id": "ph-p4-3",
+          "id": "nt-aqiri2",
+          "type": "note",
+          "text": "Hmm dù đôi lúc m tự ti nhưng vẫn luôn cố gắng và đạt được những điều mình muốn",
+          "w": 447,
+          "color": "#FFB5A7",
+          "x": 363,
+          "y": 420,
+          "rotation": -0.759,
+          "z": 4
+        },
+        {
+          "id": "ph-bw0a8d",
           "type": "photo",
-          "src": "photos/Messenger_creation_FA235703-D711-4E86-AE6A-F8FBE8AA649B.jpeg",
+          "src": "photos/620bb5d7-45fa-455d-85d6-df9da12a4f90.jpg",
           "alt": "",
           "caption": "",
-          "x": 788,
-          "y": 364,
-          "w": 153,
-          "rotation": 1,
-          "z": 4,
+          "w": 191,
+          "color": "#FFD670",
           "tape": "washi",
-          "color": "#A0D2EB"
+          "x": 504,
+          "y": 55,
+          "rotation": -1.25,
+          "z": 5
+        },
+        {
+          "id": "nt-i803xb",
+          "type": "note",
+          "text": "Kiểu nhìn được quá trình trường thành của m rất thú vị luôn đó :))))",
+          "w": 374,
+          "color": "#ffdfa8",
+          "x": 500,
+          "y": 576,
+          "rotation": 1.059,
+          "z": 6
         }
       ]
     }
